@@ -54,3 +54,14 @@
   .sb-nav a{font-size:12px; letter-spacing:.04em}
   .sb-cta{padding:0 9px}
 }
+
+/* 文末「接着看」：文章之间互链，样式沿用同一套墨黑/纸色/印刷橙 */
+.nr{margin-top:56px; padding-top:24px; border-top:1px solid #d8d0c0}
+.nr-t{font-size:13px; letter-spacing:.18em; color:var(--sb-orange,#b8451a); font-weight:600; margin-bottom:4px}
+.nr a{display:block; padding:16px 0; border-bottom:1px solid rgba(216,208,192,.7);
+  font-family:"Songti SC","STSong","Noto Serif SC",serif; font-size:19px; line-height:1.45;
+  font-weight:700; color:var(--sb-ink,#17140f); text-decoration:none}
+.nr a:hover{color:var(--sb-orange,#b8451a)}
+.nr a span{display:block; margin-top:6px; font-family:"PingFang SC","Helvetica Neue",sans-serif;
+  font-size:14px; line-height:1.7; font-weight:400; color:#5a5346}
+@media(max-width:520px){ .nr a{font-size:17px} .nr a span{font-size:13px} }
