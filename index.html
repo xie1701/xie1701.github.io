@@ -179,7 +179,6 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
 }
 body {
   background-color: var(--paper);
@@ -786,6 +785,17 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   text-align: center;
   color: var(--ink);
 }
+.card-promise {
+  margin-top: -12px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+.card-promise strong {
+  color: var(--vermilion);
+  font-weight: 600;
+}
 
 .bizcard-scene {
   width: min(100%, 404px);
@@ -834,9 +844,15 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
 }
 .bizcard-face > * { position: relative; z-index: 1; }
 
-.bizcard-back {
-  transform: rotateY(180deg);
+.bizcard-front {
+  transform: rotateY(0deg) translateZ(0.5px);
 }
+.bizcard-back {
+  transform: rotateY(180deg) translateZ(0.5px);
+  pointer-events: none;
+}
+.bizcard.is-flipped .bizcard-front { pointer-events: none; }
+.bizcard.is-flipped .bizcard-back { pointer-events: auto; }
 .card-top-row {
   display: flex;
   align-items: flex-start;
@@ -923,32 +939,49 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding-top: 12px;
   border-top: 1px solid var(--card-edge);
 }
+.card-action-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .card-copy-btn {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
   background: var(--card-ink);
   color: var(--card-bg);
   transition: transform 0.2s var(--spring), opacity 0.2s;
+  white-space: nowrap;
 }
 .card-copy-btn:active { transform: scale(0.95); }
+.card-ghost-btn {
+  font-size: 12.5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--card-edge);
+  color: var(--card-ink);
+  white-space: nowrap;
+}
 .card-mail-link {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--card-sub);
   border-bottom: 1px solid var(--card-edge);
   padding-bottom: 1px;
+  white-space: nowrap;
 }
 
 .card-direct {
   display: flex;
   align-items: center;
-  gap: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 22px;
   font-size: 13.5px;
   color: var(--ink-2);
 }
@@ -959,6 +992,11 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   padding: 6px 2px;
   border-bottom: 1px solid var(--hairline-strong);
   transition: color 0.2s, border-color 0.2s;
+}
+.copy-plain.is-primary {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--vermilion);
 }
 .copy-plain:hover { color: var(--vermilion); border-color: var(--vermilion); }
 
@@ -1066,6 +1104,55 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   grid-column: 2;
   font-size: 13px;
   color: var(--ink-2);
+}
+.cv-open-note {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  padding: 10px 14px;
+  background: var(--paper-2);
+  border-left: 2px solid var(--vermilion);
+  border-radius: 4px;
+  margin-bottom: 14px;
+}
+
+/* 微信二维码素白卡（不加任何滤镜，确保微信内长按 1 秒识别） */
+.qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 6px 0 4px;
+}
+.qr-frame {
+  background: #FFFFFF;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(22, 20, 18, 0.08);
+  box-shadow: 0 12px 32px -12px rgba(22, 20, 18, 0.16);
+}
+.qr-frame img {
+  width: 216px;
+  height: 214px;
+  display: block;
+  -webkit-touch-callout: default;
+  user-select: none;
+}
+.qr-tip {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.qr-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: -8px;
+}
+.qr-btns {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
 }
 
 /* 轻提示 */
@@ -1202,18 +1289,18 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
       <div class="craft-top">
         <span class="chap-label" id="craft-h2">II · UNFOG</span>
         <div class="scene-tabs" role="tablist" aria-label="真实场景">
-          <button class="scene-tab" type="button" role="tab" aria-selected="true" data-scene="site">现场</button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="true" data-scene="store">门店</button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="site">现场</button>
           <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="team">团队</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="store">门店</button>
         </div>
       </div>
 
       <div class="loom-stage" id="loom-stage" aria-label="拨开乱丝交互画布">
         <canvas id="loom-canvas" aria-hidden="true"></canvas>
-        <span class="loom-state-tag" id="loom-tag">卡住 · <strong>28 团杂事缠在一处</strong></span>
+        <span class="loom-state-tag" id="loom-tag">卡住 · <strong>老板每天被杂事拖满 14 小时</strong></span>
         <div class="loom-figure" id="loom-figure">
-          <div class="loom-metric" id="loom-metric">36h</div>
-          <p class="loom-caption" id="loom-caption">整套旧房翻新 · 交付 20+ 套</p>
+          <div class="loom-metric" id="loom-metric">1 件事</div>
+          <p class="loom-caption" id="loom-caption">四到六周，交出别人能照做的版本</p>
         </div>
       </div>
 
@@ -1221,11 +1308,11 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
         <div class="slider-row">
           <button class="slider-end is-on" type="button" id="btn-tangle">卡住</button>
           <input class="clarity-range" id="clarity-range" type="range" min="0" max="100" value="0" aria-label="拖动拨开卡点">
-          <button class="slider-end is-clear" type="button" id="btn-unfog">拨开</button>
+          <button class="slider-end is-clear" type="button" id="btn-unfog">解开</button>
         </div>
         <div class="craft-foot">
-          <p class="craft-line" id="craft-line">用 TOC 找唯一卡点，用 AI 接走重复细活。</p>
-          <button class="ink-link" type="button" id="btn-open-case">读 36 小时原貌 ↗</button>
+          <p class="craft-line" id="craft-line">卡住生意的通常就那一处，解开它，人就松了。</p>
+          <button class="ink-link" type="button" id="btn-open-case">读 36 小时实证 ↗</button>
         </div>
       </div>
     </div>
@@ -1306,6 +1393,7 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   <section class="act act-card" id="act-4" aria-labelledby="card-h2">
     <div class="act-inner card-stage">
       <h2 class="card-intro" id="card-h2">不用寒暄，带一件事来。</h2>
+      <p class="card-promise">首月只解一件事 · <strong>交不出结果，下月不收钱</strong></p>
 
       <div class="bizcard-scene">
         <div class="bizcard" id="bizcard" role="button" tabindex="0" aria-pressed="false" aria-label="脉动无休名片，点击翻面查看合作边界与联系方式">
@@ -1333,15 +1421,19 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
               <li>不碰销售，不画大饼，判断归你自己。</li>
             </ul>
             <div class="card-actions">
-              <button class="card-copy-btn" type="button" data-copy="xie1701">复制微信 xie1701</button>
-              <a class="card-mail-link" href="mailto:xie1701@gmail.com">xie1701@gmail.com</a>
+              <div class="card-action-pair">
+                <button class="card-copy-btn" type="button" data-open-qr>微信二维码</button>
+                <button class="card-ghost-btn" type="button" data-copy="xie1701">复制 xie1701</button>
+              </div>
+              <a class="card-mail-link" href="mailto:xie1701@gmail.com">写邮件</a>
             </div>
           </div>
         </div>
       </div>
 
       <div class="card-direct">
-        <button class="copy-plain" type="button" data-copy="xie1701">微信 xie1701</button>
+        <button class="copy-plain is-primary" type="button" data-open-qr>加微信</button>
+        <button class="copy-plain" type="button" data-copy="xie1701">复制 xie1701</button>
         <button class="copy-plain" type="button" id="btn-flip-card">翻看边界 ↻</button>
       </div>
     </div>
@@ -1375,6 +1467,7 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
     <h3 id="cv-title">十六年，干同一门活</h3>
     <button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>
   </div>
+  <p class="cv-open-note">经营改善可按月顾问，合适的事也可驻场或全职。直接加微信聊具体问题。</p>
   <div class="cv-list">
     <div class="cv-row"><span class="cv-year">2026–NOW</span><span class="cv-role">无休科技 · 联合创始人</span><span class="cv-res">经营顾问 + 自研上线「生意说」「住明白」</span></div>
     <div class="cv-row"><span class="cv-year">2025–26</span><span class="cv-role">安特美（婵网）· 董事长助理</span><span class="cv-res">新业务推进 / ERP 与 MES 现场实施</span></div>
@@ -1382,6 +1475,26 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
     <div class="cv-row"><span class="cv-year">2018–21</span><span class="cv-role">住友科技 · 数字化负责人</span><span class="cv-res">酷家乐工具引入与现场辅导，覆盖 100+ 企业</span></div>
     <div class="cv-row"><span class="cv-year">2014–18</span><span class="cv-role">云实业 / 狄拍 · 产品与项目</span><span class="cv-res">带 10 人团队建模降本 40%，服务 1,000+ 商家</span></div>
     <div class="cv-row"><span class="cv-year">2010–14</span><span class="cv-role">睿库装饰 · 联合创始人</span><span class="cv-res">家装全周期现场交付，服务 200+ 家庭</span></div>
+  </div>
+</aside>
+
+<!-- 抽屉 C：微信长按二维码 -->
+<aside class="drawer" id="drawer-qr" role="dialog" aria-modal="true" aria-labelledby="qr-title" aria-hidden="true">
+  <div class="drawer-bar" aria-hidden="true"></div>
+  <div class="drawer-head">
+    <h3 id="qr-title">加脉动无休微信</h3>
+    <button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>
+  </div>
+  <div class="qr-stage">
+    <div class="qr-frame">
+      <img src="assets/v6/wechat-qr.jpg" width="216" height="214" alt="脉动无休个人微信二维码，长按识别添加">
+    </div>
+    <p class="qr-tip">微信内长按识别，一步加上</p>
+    <p class="qr-sub">不用寒暄，直接发你卡住的那件事。</p>
+    <div class="qr-btns">
+      <button class="ink-link" type="button" data-copy="xie1701">复制微信号 xie1701</button>
+      <a class="ink-link" href="mailto:xie1701@gmail.com">xie1701@gmail.com</a>
+    </div>
   </div>
 </aside>
 
@@ -1621,35 +1734,35 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
     }
   }
 
-  /* ---------- 5. 第二幕：28 根物理弦场（拨乱归脉） ---------- */
+  /* ---------- 5. 第二幕：28 根物理弦场（默认门店，说人话） ---------- */
   const SCENES = {
+    store: {
+      stuckTag: '卡住 · <strong>老板每天被杂事拖满 14 小时</strong>',
+      clearTag: '松开 · <strong>首月只解最堵的一环</strong>',
+      metric: '1 件事',
+      caption: '四到六周，交出别人能照做的版本',
+      line: '卡住生意的通常就那一处，解开它，人就松了。',
+      noteFreq: 392.00
+    },
     site: {
-      stuckTag: '卡住 · <strong>28 道交接缠在一处</strong>',
-      clearTag: '归脉 · <strong>锁定唯一关键链</strong>',
+      stuckTag: '卡住 · <strong>28 道工种交接互相空等</strong>',
+      clearTag: '松开 · <strong>重排唯一卡住的工序</strong>',
       metric: '36h',
       caption: '整套旧房翻新 · 交付 20+ 套',
-      line: '用 TOC 找唯一卡点，用 AI 接走重复细活。',
+      line: '不催师傅加班，砍掉空等和返工，工期自然压下来。',
       noteFreq: 293.66
     },
     team: {
       stuckTag: '卡住 · <strong>十个人在做同一套重复活</strong>',
-      clearTag: '归脉 · <strong>拆出标准，留出创意</strong>',
+      clearTag: '松开 · <strong>拆走重复，留下判断</strong>',
       metric: '-40%',
       caption: '十人团队建模成本',
       line: '不是催人加班，是把不该人肉重复的那一段拆走。',
       noteFreq: 329.63
-    },
-    store: {
-      stuckTag: '卡住 · <strong>老板每天被杂事拖满 14 小时</strong>',
-      clearTag: '归脉 · <strong>首月只解最堵的那一环</strong>',
-      metric: '1 件事',
-      caption: '四到六周交出别人能照做的版本',
-      line: '判断我不替你拿走，只把反复耗人的细活接出去。',
-      noteFreq: 392.00
     }
   };
 
-  let activeScene = 'site';
+  let activeScene = 'store';
   const loomStage = document.getElementById('loom-stage');
   const loomCanvas = document.getElementById('loom-canvas');
   const loomCtx = loomCanvas.getContext('2d');
@@ -1949,7 +2062,8 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   const mask = document.getElementById('drawer-mask');
   const drawers = {
     case: document.getElementById('drawer-case'),
-    cv: document.getElementById('drawer-cv')
+    cv: document.getElementById('drawer-cv'),
+    qr: document.getElementById('drawer-qr')
   };
   let openDrawer = null;
 
@@ -1975,6 +2089,9 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
 
   document.getElementById('btn-open-case').addEventListener('click', () => showDrawer('case'));
   document.getElementById('btn-open-cv').addEventListener('click', () => showDrawer('cv'));
+  document.querySelectorAll('[data-open-qr]').forEach((b) => {
+    b.addEventListener('click', (e) => { e.stopPropagation(); showDrawer('qr'); });
+  });
   mask.addEventListener('click', closeAllDrawers);
   document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', closeAllDrawers));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openDrawer) closeAllDrawers(); });
