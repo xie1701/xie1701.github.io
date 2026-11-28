@@ -1,361 +1,29 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="paper">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17140f">
-<title>脉动无休（解睿 / Jerry）｜把事做成，让人也能做成</title>
-<meta name="description" content="解睿（脉动无休 / Jerry）：带过施工现场、门店和研发团队，用 AI 干活的经营改善顾问。把只有某个人会的事，变成别人也能做的事。已上线生意说、住明白、有一套。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3EDE2" id="meta-theme">
+<title>脉动无休｜把重复的交出去，把判断还给自己</title>
+<meta name="description" content="脉动无休（解睿 / Jerry）：常驻珠海、接受远程。用 TOC 找卡点，用 AI 跑细活。把重复的交出去，把判断还给自己。已上线生意说、住明白。">
 <link rel="canonical" href="https://unfog.cn/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-<link rel="preload" as="image" href="assets/v5/hero-handover.webp" type="image/webp">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="脉动无休">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://unfog.cn/">
-<meta property="og:title" content="脉动无休（解睿 / Jerry）｜把事做成，让人也能做成">
-<meta property="og:description" content="带过施工现场、门店和研发团队，用 AI 干活。把只有某个人会的事，变成别人也能做的事。">
+<meta property="og:title" content="脉动无休｜把重复的交出去，把判断还给自己">
+<meta property="og:description" content="用 TOC 找卡点，用 AI 跑细活。把重复的交出去，把判断还给自己。">
 <meta property="og:image" content="https://unfog.cn/assets/share-card.png">
-<meta property="og:image:secure_url" content="https://unfog.cn/assets/share-card.png">
-<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="脉动无休（解睿 / Jerry）｜把事做成，让人也能做成。带过工地、门店和研发团队，现在用 AI 干活。">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="脉动无休（解睿 / Jerry）｜把事做成，让人也能做成">
-<meta name="twitter:description" content="带过施工现场、门店和研发团队，用 AI 干活。把只有某个人会的事，变成别人也能做的事。">
+<meta name="twitter:title" content="脉动无休｜把重复的交出去，把判断还给自己">
+<meta name="twitter:description" content="用 TOC 找卡点，用 AI 跑细活。">
 <meta name="twitter:image" content="https://unfog.cn/assets/share-card.png">
-<style>
-:root{
-  color-scheme:light;
-  --paper:#f2ede3;--paper-2:#fbf8f1;--paper-3:#e9e2d4;
-  --ink:#17140f;--ink-soft:#4c463c;--ink-faint:#6b6355;
-  --orange:#e8622c;--orange-deep:#b8451a;
-  --line:#c9bfae;
-  --sans:"Inter","SF Pro Display","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
-  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
-  --mono:"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
-  --wrap:1240px;
-  --ease:cubic-bezier(.22,.61,.36,1);
-  --spring:cubic-bezier(.34,1.56,.64,1);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%;height:auto}
-button{font:inherit;color:inherit}
-::selection{color:var(--paper);background:var(--ink)}
-:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
-body::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{width:min(var(--wrap),calc(100% - 64px));margin-inline:auto;position:relative}
-.kicker{font:700 11px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 14px}
-.kicker b{color:var(--ink);margin-right:10px}
-.on-ink .kicker{color:#a9a08f}.on-ink .kicker b{color:var(--orange)}
-h1,h2,h3{font-family:var(--serif);margin:0;letter-spacing:.01em}
-h2{font-size:clamp(30px,4vw,52px);line-height:1.18;font-weight:900}
-.lede{margin:16px 0 0;max-width:34em;color:var(--ink-soft);font-size:17px}
-.on-ink .lede{color:#cfc6b4}
-.sec{padding:clamp(70px,9vw,124px) 0}
-.sec-head{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:clamp(36px,5vw,60px);max-width:760px}
-
-/* progress + nav */
-.progress{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--orange);z-index:99}
-.topbar{position:absolute;top:0;left:0;right:0;z-index:20}
-.topbar .wrap,.floatnav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:inline-flex;align-items:center;gap:10px;font:900 17px var(--serif);letter-spacing:.06em}
-.brand img{width:30px;height:30px}
-.brand i{font:10px var(--mono);letter-spacing:.16em;font-style:normal;color:var(--ink-faint)}
-.nav{display:flex;align-items:center;gap:22px}
-.nav a{font:12px var(--mono);letter-spacing:.1em;display:inline-flex;align-items:center;min-height:44px;position:relative}
-.nav a:not(.nav-cta)::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s var(--ease)}
-.nav a:not(.nav-cta):hover::after{transform:scaleX(1)}
-.nav-cta{padding:0 14px;border:2px solid var(--ink);font-weight:700;transition:background .2s,color .2s}
-.nav-cta:hover{background:var(--ink);color:var(--paper)}
-.floatnav{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(242,237,227,.9);-webkit-backdrop-filter:saturate(160%) blur(14px);backdrop-filter:saturate(160%) blur(14px);border-bottom:2px solid var(--ink);transform:translateY(-102%);visibility:hidden;transition:transform .4s var(--ease),visibility 0s linear .4s}
-.floatnav.show{transform:none;visibility:visible;transition:transform .4s var(--ease),visibility 0s}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border:2px solid var(--ink);font:700 15px var(--sans);letter-spacing:.02em;transition:transform .25s var(--spring),box-shadow .25s var(--ease),background .2s,color .2s;box-shadow:0 0 0 var(--ink)}
-.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
-.btn:active{transform:translate(0,0);box-shadow:0 0 0 var(--ink);transition-duration:.08s}
-.btn-ink{background:var(--ink);color:var(--paper)}
-.btn-ink:hover{box-shadow:5px 5px 0 var(--orange)}
-.btn small{font:11px var(--mono);letter-spacing:.08em;opacity:.7}
-
-/* hero */
-.hero-stage{position:relative}
-.hero{position:relative;min-height:100vh;display:flex;align-items:center;padding:96px 0 70px;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
-.hero-copy{position:relative;z-index:2}
-.hero-who{font:700 12px/1.6 var(--mono);letter-spacing:.14em;color:var(--ink-soft);margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px 14px}
-.hero-who span{display:inline-flex;align-items:center;gap:8px}
-.hero-who span+span::before{content:"";width:6px;height:6px;background:var(--orange);border-radius:50%}
-h1 .ln{white-space:nowrap}
-h1{font-size:clamp(34px,5vw,80px);line-height:1.12;font-weight:900;letter-spacing:-.01em}
-h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
-h1 .ln i{display:block;font-style:normal}
-h1 .hl{color:var(--orange-deep);white-space:nowrap}
-.hero-sub{margin:20px 0 32px;font-size:clamp(17px,1.5vw,20px);line-height:1.75;color:var(--ink-soft);max-width:27em}
-.hero-sub b{color:var(--ink)}
-.hero-cta{display:flex;flex-wrap:wrap;gap:14px}
-.hero-art{position:relative;z-index:1}
-.print{position:relative;border:2px solid var(--ink);background:var(--paper-2);box-shadow:12px 12px 0 var(--ink)}
-.print img{width:100%;aspect-ratio:3/2;object-fit:cover}
-.hero-art .print{transform:rotate(1.4deg)}
-.stamp{position:absolute;left:-40px;bottom:-52px;width:136px;height:136px;z-index:3;border-radius:50%;background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.stamp svg{width:100%;height:100%;animation:spin 22s linear infinite}
-.stamp text{font:700 10.5px var(--mono);letter-spacing:.24em;fill:var(--ink)}
-.stamp .core{position:absolute;inset:34px;border-radius:50%;background:var(--orange-deep);color:var(--paper);display:grid;place-items:center;text-align:center;font:900 15px/1.15 var(--serif)}
-@keyframes spin{to{transform:rotate(360deg)}}
-.hero-tag{position:absolute;right:-10px;top:-18px;z-index:3;background:var(--ink);color:var(--paper);font:700 11px var(--mono);letter-spacing:.14em;padding:8px 12px;transform:rotate(3deg)}
-.scroll-cue{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);font:700 11px var(--mono);letter-spacing:.2em;color:var(--ink-soft);display:flex;flex-direction:column;align-items:center;gap:8px}
-.scroll-cue::after{content:"";width:2px;height:34px;background:linear-gradient(var(--ink),transparent);animation:cue 1.8s var(--ease) infinite}
-@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-@media (min-width:1000px) and (min-height:700px){
-  .hero-stage{height:calc(100vh + 380px)}
-  .hero{position:sticky;top:0;height:100vh}
-}
-
-/* ticker */
-.ticker{border-block:2px solid var(--ink);background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
-.ticker-track{display:inline-flex;gap:40px;padding:15px 0;animation:slide 36s linear infinite;font:900 clamp(18px,2.2vw,26px) var(--serif);letter-spacing:.12em}
-.ticker-track span{display:inline-flex;align-items:center;gap:40px}
-.ticker-track span::after{content:"✳";color:var(--orange);font-size:.8em}
-@keyframes slide{to{transform:translateX(-50%)}}
-
-/* scenes */
-.scn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,30px)}
-.scn{background:var(--paper-2);border:2px solid var(--ink);display:flex;flex-direction:column;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.scn:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--ink)}
-.scn figure{margin:0;overflow:hidden;border-bottom:2px solid var(--ink)}
-.scn img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .8s var(--ease)}
-.scn:hover img{transform:scale(1.05)}
-.scn-body{padding:22px 22px 26px;display:grid;gap:12px}
-.scn-no{font:700 11px var(--mono);letter-spacing:.16em;color:var(--ink-faint)}
-.scn h3{font-size:24px;font-weight:900}
-.scn p{margin:0;font-size:15px;line-height:1.7;color:var(--ink-soft)}
-.scn p b{display:inline-block;font:700 11px var(--mono);letter-spacing:.1em;color:var(--paper);background:var(--ink);padding:1px 7px;margin-right:8px;vertical-align:2px}
-.scn p.fix b{background:var(--orange-deep)}
-.case{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);background:var(--ink);color:var(--paper);border:2px solid var(--ink);box-shadow:12px 12px 0 var(--orange-deep)}
-.case-num{padding:clamp(26px,3.4vw,44px);border-right:2px solid #3a342b;display:flex;flex-direction:column;gap:6px}
-.case-k{margin:0 0 8px;font:700 12px var(--mono);letter-spacing:.14em;color:#a9a08f}
-.case-big{margin:0;font:900 clamp(64px,8vw,112px)/.95 var(--serif);color:var(--orange);font-variant-numeric:tabular-nums}
-.case-big small{font-size:.24em;margin-left:8px;color:var(--paper);letter-spacing:.04em}
-.case-big.b2{font-size:clamp(40px,4.6vw,64px);margin-top:18px}
-.case-sub{margin:0;font-size:15px;color:#d8cfbd}
-.case-body{padding:clamp(26px,3.4vw,44px);display:flex;flex-direction:column;gap:20px}
-.case-body h3{font-size:clamp(21px,2.2vw,28px);line-height:1.4;font-weight:900}
-.case dl{margin:0;display:grid;gap:14px}
-.case dl div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:baseline;padding-top:14px;border-top:1px solid #3a342b}
-.case dt{font:700 12px var(--mono);letter-spacing:.1em;color:var(--orange)}
-.case dd{margin:0;font-size:15.5px;line-height:1.75;color:#e6dfd0}
-@media (max-width:900px){.case{grid-template-columns:minmax(0,1fr);box-shadow:7px 7px 0 var(--orange-deep)}.case-num{border-right:0;border-bottom:2px solid #3a342b}.case dl div{grid-template-columns:minmax(0,1fr);gap:4px}}
-.scn-close{margin:clamp(36px,5vw,56px) 0 0;font:900 clamp(22px,2.8vw,34px)/1.4 var(--serif);text-align:center}
-.scn-close em{font-style:normal;background:linear-gradient(transparent 62%,rgba(232,98,44,.45) 62%)}
-
-/* AI band */
-.on-ink{background:var(--ink);color:var(--paper)}
-.ai-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:center}
-.ai-art .print{border-color:var(--paper);box-shadow:12px 12px 0 var(--orange);transform:rotate(-1.2deg)}
-.ai-art img{aspect-ratio:3/2}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#3a342b;border:2px solid #3a342b;margin-top:34px}
-.stat{background:var(--ink);padding:22px 20px}
-.stat .num{font:900 clamp(32px,3.6vw,46px)/1 var(--serif);color:var(--orange);display:block;font-variant-numeric:tabular-nums}
-.stat .num small{font-size:.45em;margin-left:4px;color:var(--paper)}
-.stat p{margin:10px 0 0;font-size:14px;line-height:1.6;color:#d8cfbd}
-.ai-note{margin:22px 0 0;font:700 14px var(--mono);letter-spacing:.06em;color:#a9a08f}
-
-/* works */
-.works{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.work{border:2px solid var(--ink);background:var(--paper-2);padding:24px 22px 22px;display:flex;flex-direction:column;gap:12px;min-height:250px;position:relative;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .25s}
-.work:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--orange)}
-.work-top{display:flex;justify-content:space-between;align-items:center;font:700 11px var(--mono);letter-spacing:.14em;color:var(--ink-faint)}
-.chip{font:700 10.5px var(--mono);letter-spacing:.1em;padding:3px 8px;border:1.5px solid currentColor}
-.chip.live{color:#2f6b3f}.chip.live::before{content:"● ";animation:blink 2s infinite}
-.chip.proto{color:var(--ink-faint)}
-.chip.renew{color:#8a5a12}.chip.renew::before{content:"○ "}
-@keyframes blink{50%{opacity:.25}}
-.work h3{font-size:26px;font-weight:900}
-.work p{margin:0;font-size:15px;color:var(--ink-soft);flex:1}
-.work .go{font:700 13px var(--mono);letter-spacing:.06em;display:inline-flex;gap:6px;align-items:center;min-height:36px}
-.work .go span{transition:transform .25s var(--spring)}
-.work:hover .go span{transform:translate(3px,-3px)}
-.works{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)!important;align-items:stretch}
-.work.feat{padding:0;min-height:0;gap:0}
-.work.feat figure{margin:0;border:0;border-bottom:2px solid var(--ink);box-shadow:none;overflow:hidden}
-.work.feat figure img{aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform .8s var(--ease)}
-.work.feat:hover figure img{transform:scale(1.03)}
-.feat-body{padding:22px 24px 22px;display:flex;flex-direction:column;gap:10px}
-.work-list{display:grid;gap:14px}
-.work.row{min-height:0;padding:18px 20px;gap:6px}
-.work.row h3{font-size:21px}
-@media (max-width:900px){.works{grid-template-columns:minmax(0,1fr)!important}}
-.works-foot{margin:22px 0 0;font-size:14px;color:var(--ink-faint)}
-
-/* services */
-.svc-band{background:var(--paper-3);border-block:2px solid var(--ink)}
-.svcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
-.svc{grid-column:span 2;background:var(--paper-2);border:2px solid var(--ink);padding:26px 24px;display:flex;flex-direction:column;gap:14px;position:relative;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.svc:hover{transform:translate(-4px,-4px);box-shadow:8px 8px 0 var(--ink)}
-.svc.lead{grid-column:span 3;background:var(--ink);color:var(--paper)}
-.svc.lead:hover{box-shadow:8px 8px 0 var(--orange)}
-.svc.tool{grid-column:span 3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:20px;align-items:center}
-.svc.tool figure{margin:0;border:2px solid var(--ink);overflow:hidden}
-.svc.tool img{aspect-ratio:4/3;object-fit:cover}
-.svc-no{font:700 11px var(--mono);letter-spacing:.16em;color:var(--ink-faint)}
-.svc.lead .svc-no{color:#a9a08f}
-.svc h3{font-size:clamp(22px,2vw,27px);font-weight:900;line-height:1.3}
-.svc dl{margin:0;display:grid;gap:10px}
-.svc dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:baseline}
-.svc dt{font:700 11px var(--mono);letter-spacing:.08em;color:var(--orange-deep)}
-.svc.lead dt{color:var(--orange)}
-.svc dd{margin:0;font-size:15px;line-height:1.65}
-.svc.lead dd{color:#e6ddcb}
-.svc .first{margin-top:auto;padding-top:12px;border-top:1.5px dashed currentColor;font:700 14px var(--sans)}
-.svc .first a{text-decoration:underline;text-underline-offset:4px}
-.badge-soon{position:absolute;top:-14px;right:18px;background:var(--orange-deep);color:var(--paper);font:700 11px var(--mono);letter-spacing:.14em;padding:6px 10px;transform:rotate(2deg)}
-.faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:clamp(40px,5vw,60px)}
-.qa{border-top:3px solid var(--ink);padding-top:18px}
-.qa h3{font-size:21px;font-weight:900}
-.qa h3::before{content:"问 ";color:var(--orange-deep)}
-.qa p{margin:10px 0 0;font-size:15.5px;color:var(--ink-soft);max-width:30em}
-
-/* three days */
-.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--ink);border:2px solid var(--ink)}
-.day{background:var(--paper-2);position:relative;overflow:hidden}
-.day-big{display:block;padding:26px 22px 0;font:900 clamp(64px,7vw,96px)/1 var(--serif);color:transparent;-webkit-text-stroke:2px var(--ink);transition:color .35s var(--ease)}
-.day:hover .day-big{color:var(--orange-deep);-webkit-text-stroke-color:var(--orange-deep)}
-.day-body{border-top:0}
-.day-body{padding:20px 22px 24px}
-.day-no{font:700 11px var(--mono);letter-spacing:.16em;color:var(--orange-deep)}
-.day h3{font-size:22px;font-weight:900;margin-top:6px}
-.day p{margin:8px 0 0;font-size:14.5px;color:var(--ink-soft)}
-.days-out{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px 26px;font:700 15px var(--sans)}
-.days-out span::before{content:"→ ";color:var(--orange-deep)}
-
-/* CV: pinned horizontal */
-.cv-stage{position:relative}
-.cv-sticky{position:relative}
-.cv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
-.cv-edu{font-size:14px;color:var(--ink-soft);max-width:22em;border-left:3px solid var(--orange);padding-left:14px}
-.cv-edu b{color:var(--ink);font-family:var(--serif);font-size:16px}
-.cv-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:40px}
-.cv-item{border:2px solid var(--ink);background:var(--paper-2);padding:26px 24px;display:flex;flex-direction:column;gap:12px;position:relative}
-.cv-item::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:6px;background:var(--ink)}
-.cv-item.now::before,.cv-item.key::before{background:var(--orange)}
-.cv-item.key{background:var(--ink);color:var(--paper)}
-.cv-item.key .cv-role{color:#a9a08f}.cv-item.key p{color:#d8cfbd}.cv-item.key p b{color:var(--orange)}
-.cv-year{font:900 clamp(26px,2.6vw,34px)/1 var(--serif);font-variant-numeric:tabular-nums}
-.cv-role{font:700 12px var(--mono);letter-spacing:.1em;color:var(--ink-faint)}
-.cv-item h3{font-size:21px;font-weight:900;line-height:1.35}
-.cv-item p{margin:0;font-size:15px;color:var(--ink-soft)}
-.cv-item p b{color:var(--orange-deep);font:700 11px var(--mono);letter-spacing:.08em;margin-right:6px}
-.cv-bar{display:none}
-.cv-bar span{position:absolute;left:0;top:14px;font:700 11px var(--mono);letter-spacing:.14em;color:var(--ink-faint)}
-@media (min-width:1000px) and (min-height:640px){
-  .cv-pin .cv-stage{height:var(--cv-h,300vh)}
-  .cv-pin .cv-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:40px}
-  .cv-pin .cv-track{display:flex;gap:22px;width:max-content;margin-top:40px;will-change:transform}
-  .cv-pin .cv-item{width:clamp(300px,27vw,370px);flex:none;min-height:330px}
-  .cv-pin .cv-bar{display:block;height:4px;background:var(--line);margin-top:30px;position:relative}
-  .cv-pin .cv-sticky{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent)}
-  .cv-pin .cv-bar i{position:absolute;inset:0;background:var(--orange);transform-origin:0 50%;transform:scaleX(var(--cvp,0))}
-}
-
-/* writing + contact */
-.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.note{border-top:3px solid var(--ink);padding:18px 0 4px;display:flex;flex-direction:column;gap:8px;transition:color .2s}
-.note:hover{color:var(--orange-deep)}
-.note small{font:700 11px var(--mono);letter-spacing:.14em;color:var(--ink-faint)}
-.note h3{font-size:19px;font-weight:900;line-height:1.45}
-.contact{padding:clamp(80px,10vw,130px) 0}
-.contact-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(30px,5vw,70px);align-items:end}
-.contact h2{font-size:clamp(34px,4.6vw,62px)}
-.contact h2 em{font-style:normal;color:var(--orange)}
-.ways{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:8px;font-size:16px;color:#d8cfbd}
-.ways li::before{content:"0" counter(w) "  ";counter-increment:w;font:700 12px var(--mono);color:var(--orange)}
-.ways{counter-reset:w}
-.links{display:grid;gap:2px;background:#3a342b;border:2px solid #3a342b}
-.link{display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--ink);padding:18px 20px;min-height:64px;border:0;width:100%;text-align:left;cursor:pointer;transition:background .2s}
-.link:hover{background:#221e17}
-.link .k{font:700 11px var(--mono);letter-spacing:.16em;color:#a9a08f;min-width:5.5em}
-.link .v{font:700 17px var(--mono);color:var(--paper);flex:1;letter-spacing:.02em}
-.link .a{font:700 12px var(--mono);color:var(--orange);letter-spacing:.08em;white-space:nowrap}
-.link.done .a{color:#7fc28f}
-.footer{border-top:2px solid #3a342b;padding:26px 0 34px;font:12px/1.8 var(--mono);letter-spacing:.06em;color:#a9a08f;background:var(--ink)}
-.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 30px}
-.footer a{text-decoration:underline;text-underline-offset:3px}
-
-/* entrance (gated) */
-.js-ready [data-in]{transition:opacity .9s var(--ease),translate .9s var(--ease),rotate .9s var(--ease),scale .9s var(--ease);transition-delay:var(--d,0s)}
-.js-ready [data-in]:not(.in){opacity:0}
-.js-ready [data-in="rise"]:not(.in){translate:0 46px}
-.js-ready [data-in="paper"]:not(.in){translate:0 36px;rotate:-2.5deg}
-.js-ready [data-in="slide"]:not(.in){translate:-50px 0}
-.js-ready [data-in="lift"]:not(.in){scale:.94;translate:0 24px}
-.js-ready h1 .ln i{transform:translateY(112%);transition:transform 1.1s var(--ease)}
-.js-ready h1 .ln:nth-child(2) i{transition-delay:.12s}
-.js-ready.is-loaded h1 .ln i{transform:none}
-.js-ready .hero-art{opacity:0;translate:40px 0;transition:opacity 1.1s var(--ease) .25s,translate 1.1s var(--ease) .25s}
-.js-ready.is-loaded .hero-art{opacity:1;translate:0 0}
-
-/* responsive */
-@media (max-width:1100px){
-  .works{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .svc,.svc.lead,.svc.tool{grid-column:span 3}
-}
-@media (max-width:900px){
-  .hero{padding-top:90px}
-  .hero-grid,.ai-grid,.contact-grid{grid-template-columns:minmax(0,1fr)}
-  .hero-art{max-width:560px}
-  .scn-grid,.days,.notes{grid-template-columns:minmax(0,1fr)}
-  .svcs{grid-template-columns:minmax(0,1fr)}
-  .svc,.svc.lead,.svc.tool{grid-column:auto}
-  .faq{grid-template-columns:minmax(0,1fr)}
-  .nav a:not(.nav-cta):not(.keep){display:none}
-}
-@media (max-width:640px){
-  .wrap{width:calc(100% - 36px)}
-  .works,.cv-track{grid-template-columns:minmax(0,1fr)}
-  .svc.tool{grid-template-columns:minmax(0,1fr)}
-  .stamp{width:96px;height:96px;left:-14px;bottom:-40px}
-  .stamp .core{inset:25px;font-size:12px}
-  .stamp text{font-size:9px}
-  .print{box-shadow:7px 7px 0 var(--ink)}
-  .ai-art .print{box-shadow:7px 7px 0 var(--orange)}
-  .hero-cta .btn{width:100%;justify-content:space-between}
-  .brand i{display:none}
-  h1{font-size:clamp(30px,9vw,38px)}
-  .nav{gap:16px}
-  .stamp{left:8px;bottom:-44px}
-  .stats{grid-template-columns:minmax(0,1fr)}
-  .hero-who{font-size:12.5px}
-  .link .v{font-size:15px}
-  .stat{padding:18px 16px}
-  .scroll-cue{display:none}
-  .svc dl div{grid-template-columns:minmax(0,1fr);gap:2px}
-  .svc.tool figure{max-width:260px}
-  .footer{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
-}
-/* 手机端可读性：mono 小标签从 10.5–11px 提到 12px，字距收一点防折行 */
-@media (max-width:640px){
-  .kicker,.btn small,.hero-tag,.scn-no,.work-top,.chip,.svc-no,.svc dt,.badge-soon,.day-no,.cv-item p b,.cv-bar span,.note small,.link .k{font-size:12px;letter-spacing:.1em}
-  .scn p b{font-size:12px;padding:2px 8px;letter-spacing:.06em}
-  .case-big small{font-size:12px}
-  .stat .num small{font-size:13px}
-  .stamp text{font-size:9.5px}
-}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  .js-ready [data-in]{opacity:1!important;translate:none!important;rotate:none!important;scale:none!important}
-  .js-ready h1 .ln i{transform:none!important}
-  .js-ready .hero-art{opacity:1!important;translate:none!important}
-}
-</style>
 <!-- seo:jsonld:start -->
 <script type="application/ld+json">
 {
@@ -365,11 +33,11 @@ h1 .hl{color:var(--orange-deep);white-space:nowrap}
    "@type": "Person",
    "@id": "https://unfog.cn/#person",
    "name": "解睿",
-   "alternateName": ["脉动", "Jerry", "脉动无休"],
+   "alternateName": ["脉动无休", "脉动", "Jerry"],
    "jobTitle": "经营改善顾问 · 团队管理 · AI 产品实践",
-   "description": "带过施工现场、门店运营和研发团队，用 AI 干活。长期处理同一件事：把只有某个人会的事，变成别人也能照着做的事。独立设计开发并上线生意说、住明白、有一套。",
+   "description": "带过施工现场、门店运营和研发团队，用 TOC 找卡点、用 AI 跑细活。把重复的事交出去，把判断还给自己。独立设计开发并上线生意说、住明白。",
    "url": "https://unfog.cn/",
-   "image": "https://unfog.cn/assets/logo-master.png",
+   "image": "https://unfog.cn/assets/v6/avatar-stipple.png",
    "email": "mailto:xie1701@gmail.com",
    "telephone": "+86-16675610571",
    "address": {"@type": "PostalAddress", "addressLocality": "珠海", "addressRegion": "广东", "addressCountry": "CN"},
@@ -405,7 +73,7 @@ h1 .hl{color:var(--orange-deep);white-space:nowrap}
    "serviceType": "小微企业经营改善顾问",
    "provider": {"@id": "https://unfog.cn/#person"},
    "areaServed": [{"@type": "City", "name": "珠海"}, {"@type": "Country", "name": "中国（远程）"}],
-   "description": "四到六周，让店里一件原来只有老板会干的事，别人也能照着做。投入逐步减少：头两周密集，之后每周半天，再之后每月一次。不碰销售，不承诺业绩，不动现有分工。第一步先挑一件事，按一个月算。",
+   "description": "首月只交一件事，四到六周内交出别人能照着做的版本；交不出来，第二个月不收钱也不做。不碰销售，不承诺业绩，判断不替你拿走。",
    "offers": {"@type": "Offer", "priceCurrency": "CNY", "description": "按月合作，费用通过微信沟通。", "availability": "https://schema.org/InStock"}
   },
   {
@@ -415,7 +83,7 @@ h1 .hl{color:var(--orange-deep);white-space:nowrap}
    "serviceType": "线上内容策划与共建",
    "provider": {"@id": "https://unfog.cn/#person"},
    "areaServed": [{"@type": "City", "name": "珠海"}, {"@type": "Country", "name": "中国（远程）"}],
-   "description": "把店里多年做对的事，做成客户信得过、AI 也收录的线上内容。每周 1 条短视频、1 篇小红书图文、1 篇深度文章；首月产出《门店表达底稿》。两种做法：线上深聊，或每月上门拍摄。账号归店主，不承诺爆款与询盘。",
+   "description": "把店里多年做对的事，做成客户信得过、AI 也收录的线上内容。每周 1 条短视频、1 篇小红书图文、1 篇深度文章；首月产出《门店表达底稿》。",
    "offers": {"@type": "Offer", "priceCurrency": "CNY", "description": "费用通过微信沟通。", "availability": "https://schema.org/InStock"}
   },
   {
@@ -426,7 +94,7 @@ h1 .hl{color:var(--orange-deep);white-space:nowrap}
    "url": "https://unfog.cn/geo/",
    "provider": {"@id": "https://unfog.cn/#person"},
    "areaServed": [{"@type": "City", "name": "珠海"}, {"@type": "Country", "name": "中国（远程）"}],
-   "description": "GEO（生成式引擎优化）是让一家店、一个名字、一件事出现在 AI 回答客户问题的那一个句子里。做法三步：实体消歧、内容改成可被整段引用、拿到独立于自己的第三方来源。不承诺 AI 排名，只承诺 AI 说得清你是谁。",
+   "description": "让一家店、一个名字、一件事出现在 AI 回答客户问题的那一个句子里。不刷量、不承诺排名，只承诺让 AI 说清你是谁。",
    "offers": {"@type": "Offer", "priceCurrency": "CNY", "description": "先做一次 AI 可见度诊断，再定合作方式。", "availability": "https://schema.org/InStock"}
   },
   {
@@ -436,352 +104,1910 @@ h1 .hl{color:var(--orange-deep);white-space:nowrap}
    "applicationCategory": "BusinessApplication",
    "operatingSystem": "Web",
    "author": {"@id": "https://unfog.cn/#person"},
-   "description": "老板对着它说一句话，它告诉你钱卡在哪一步、卡了多久。不用填表，没有考核；基于 TOC 制约理论。"
+   "description": "老板对着它说一句话，它告诉你钱卡在哪一步、卡了多久。不用填表，不做考核，不监控员工。"
   },
-  {"@type": "SoftwareApplication", "name": "生意说", "url": "https://sy.unfog.cn/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "把真实经营经验，变成客户信得过的营销内容。"},
+  {"@type": "SoftwareApplication", "name": "生意说", "url": "https://sy.unfog.cn/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "老板说一段话，AI 整理成客户信得过的内容，老板确认了才发。"},
   {"@type": "SoftwareApplication", "name": "住明白", "url": "https://zmb.unfog.cn/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "装修见面前，用 AI 访谈先把真正要聊的事整理好。"}
  ]
 }
 </script>
 <!-- seo:jsonld:end -->
+<style>
+:root {
+  color-scheme: light;
+  --paper: #F3EDE2;
+  --paper-2: #EAE2D3;
+  --paper-elev: #FAF6EE;
+  --ink: #161412;
+  --ink-2: #4E473E;
+  --ink-3: #70675B;
+  --vermilion: #B53B1A;
+  --vermilion-soft: rgba(181, 59, 26, 0.10);
+  --sage: #265D43;
+  --hairline: rgba(22, 20, 18, 0.11);
+  --hairline-strong: rgba(22, 20, 18, 0.24);
+  /* 实体名片反差面（纸境为玄墨黑卡） */
+  --card-bg: #171513;
+  --card-edge: rgba(243, 237, 226, 0.13);
+  --card-ink: #F2ECE0;
+  --card-sub: #A99F92;
+  --card-muted: #847B6F;
+  --card-sheen: rgba(255, 248, 236, 0.14);
+  --card-shadow:
+    0 4px 10px rgba(22, 20, 18, 0.20),
+    0 18px 34px -10px rgba(22, 20, 18, 0.25),
+    0 44px 86px -22px rgba(22, 20, 18, 0.30);
+  --serif: "Songti SC", "Noto Serif SC", "STSong", "Source Han Serif SC", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans SC", sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", Menlo, ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.32, 1.28, 0.54, 1);
+}
+
+[data-theme="ink"] {
+  color-scheme: dark;
+  --paper: #0E0D0C;
+  --paper-2: #171513;
+  --paper-elev: #1B1815;
+  --ink: #EFE9DD;
+  --ink-2: #C2B8AA;
+  --ink-3: #8F8578;
+  --vermilion: #E25D36;
+  --vermilion-soft: rgba(226, 93, 54, 0.15);
+  --sage: #6EC49C;
+  --hairline: rgba(239, 233, 221, 0.11);
+  --hairline-strong: rgba(239, 233, 221, 0.25);
+  /* 墨境下名片反差为温润宣纸卡 */
+  --card-bg: #EFE9DD;
+  --card-edge: rgba(22, 20, 18, 0.10);
+  --card-ink: #161412;
+  --card-sub: #4F483F;
+  --card-muted: #6C6358;
+  --card-sheen: rgba(255, 255, 255, 0.42);
+  --card-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.52),
+    0 18px 36px -8px rgba(0, 0, 0, 0.65),
+    0 42px 84px -18px rgba(0, 0, 0, 0.78);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
+}
+body {
+  background-color: var(--paper);
+  background-image: var(--grain-url, none);
+  background-size: 140px 140px;
+  color: var(--ink);
+  min-height: 100svh;
+  overflow-x: clip;
+  line-height: 1.65;
+  transition: background-color 0.55s var(--ease), color 0.55s var(--ease);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 4px; border-radius: 3px; }
+img { display: block; max-width: 100%; }
+
+/* 昼夜圆形墨晕转场（现代浏览器原生 View Transitions） */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 9999; }
+
+/* 顶部极细书眉（无框、无阴影、像书口页码） */
+.folio-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 60;
+  padding: calc(14px + env(safe-area-inset-top)) clamp(22px, 6vw, 56px) 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.folio-bar > * { pointer-events: auto; }
+.folio-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+.folio-seal {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  box-shadow: 0 0 0 0 rgba(181, 59, 26, 0.35);
+  animation: pulseDot 3.6s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(181, 59, 26, 0.34); }
+  50% { box-shadow: 0 0 0 6px rgba(181, 59, 26, 0); }
+}
+
+.folio-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.folio-chapters {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.chap-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  padding: 6px 7px;
+  color: var(--ink-3);
+  transition: color 0.25s;
+  position: relative;
+}
+.chap-link::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 2px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.3s var(--spring);
+}
+.chap-link.is-active { color: var(--ink); font-weight: 600; }
+.chap-link.is-active::after { transform: translateX(-50%) scale(1); }
+
+.folio-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ghost-tool {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+  transition: color 0.2s, transform 0.25s var(--spring);
+}
+.ghost-tool:hover { color: var(--ink); }
+.ghost-tool:active { transform: scale(0.9); }
+.ghost-tool[aria-pressed="true"] { color: var(--vermilion); }
+
+/* 顶部 1px 朱砂阅读丝线 */
+.read-thread {
+  position: fixed;
+  top: 0; left: 0;
+  height: 1.5px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--vermilion);
+  z-index: 80;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* 通用书页幕 */
+.act {
+  position: relative;
+  min-height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(74px + env(safe-area-inset-top)) clamp(22px, 6vw, 56px) calc(44px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.act-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* =====================================================
+   第一幕 · 见人（雾中显影）
+   ===================================================== */
+.act-person {
+  justify-content: space-between;
+  padding-top: calc(88px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+#fog-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.person-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 28px;
+  padding: 12px 0 18px;
+}
+
+/* 光学点刻圆窗：无生硬白框，自带呼吸光轮与 40° 刻度 */
+.lens-wrap {
+  position: relative;
+  width: clamp(164px, 44vw, 224px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.25s var(--ease);
+}
+.lens-ring {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  color: var(--ink);
+  opacity: 0.16;
+  animation: slowTurn 52s linear infinite;
+  pointer-events: none;
+}
+@keyframes slowTurn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.lens-aperture {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper-2);
+  box-shadow: 0 24px 54px -22px rgba(22, 20, 18, 0.28), inset 0 0 0 1px var(--hairline);
+}
+[data-theme="ink"] .lens-aperture {
+  box-shadow: 0 26px 64px -18px rgba(0, 0, 0, 0.72), inset 0 0 0 1px var(--hairline);
+}
+.lens-aperture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.04);
+  transition: transform 0.7s var(--ease), filter 0.55s var(--ease);
+}
+[data-theme="ink"] .lens-aperture img {
+  filter: invert(0.86) sepia(0.24) contrast(0.95) brightness(0.84);
+}
+.lens-seal {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--vermilion);
+  color: #FAF6EE;
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.05;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 16px rgba(181, 59, 26, 0.32);
+  user-select: none;
+}
+
+.person-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 540px;
+}
+.person-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.person-h1 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 8.6vw, 60px);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.person-h1 em {
+  font-style: normal;
+  color: var(--vermilion);
+}
+.person-whisper {
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.person-whisper span { color: var(--ink-3); margin: 0 7px; }
+
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+.scroll-hair {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(to bottom, var(--vermilion), transparent);
+  transform-origin: top;
+  animation: hairBreathe 2.8s var(--ease) infinite;
+}
+@keyframes hairBreathe {
+  0%, 100% { transform: scaleY(0.45); opacity: 0.45; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* =====================================================
+   第二幕 · 手艺（拨乱归脉 · 28 根物理弦场）
+   ===================================================== */
+.act-craft {
+  border-top: 1px solid var(--hairline);
+}
+.craft-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.chap-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+.scene-tabs {
+  display: flex;
+  gap: 18px;
+}
+.scene-tab {
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--ink-3);
+  padding: 4px 0;
+  position: relative;
+  transition: color 0.25s;
+}
+.scene-tab::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1.5px;
+  background: var(--vermilion);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease);
+}
+.scene-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.scene-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+/* 物理弦场舞台：无边框卡片感，整幅横向伸展 */
+.loom-stage {
+  position: relative;
+  width: calc(100% + 2 * clamp(22px, 6vw, 56px));
+  margin-left: calc(-1 * clamp(22px, 6vw, 56px));
+  height: clamp(300px, 46svh, 430px);
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+  display: grid;
+  place-items: center;
+}
+#loom-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 居中浮现的活字数字：随拨雾清晰度实时从失焦凝聚 */
+.loom-figure {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  pointer-events: none;
+  padding: 16px 26px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, var(--paper) 62%, transparent 100%);
+  transition: opacity 0.35s var(--ease);
+}
+.loom-metric {
+  font-family: var(--serif);
+  font-size: clamp(60px, 17vw, 124px);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  will-change: filter, opacity, transform;
+}
+.loom-caption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-2);
+  letter-spacing: 0.04em;
+}
+.loom-state-tag {
+  position: absolute;
+  top: 10px;
+  left: clamp(22px, 6vw, 56px);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  z-index: 2;
+  pointer-events: none;
+}
+.loom-state-tag strong {
+  color: var(--vermilion);
+  font-weight: 600;
+}
+
+/* 下方黄铜墨石滑轨 + 极短对照句 */
+.loom-controls {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.slider-end {
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  padding: 6px 2px;
+  transition: color 0.25s;
+}
+.slider-end.is-on { color: var(--ink); font-weight: 600; }
+.slider-end.is-clear.is-on { color: var(--vermilion); }
+
+.clarity-range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 32px;
+  background: transparent;
+  cursor: pointer;
+}
+.clarity-range::-webkit-slider-runnable-track {
+  height: 1.5px;
+  background: linear-gradient(to right, var(--hairline-strong) 0%, var(--vermilion) 100%);
+  border-radius: 2px;
+}
+.clarity-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper-elev);
+  border: 1.5px solid var(--vermilion);
+  margin-top: -11px;
+  box-shadow: 0 4px 14px rgba(22, 20, 18, 0.16);
+  transition: transform 0.2s var(--spring), background-color 0.2s;
+}
+.clarity-range:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+  background: var(--vermilion);
+}
+.clarity-range::-moz-range-track {
+  height: 1.5px;
+  background: linear-gradient(to right, var(--hairline-strong) 0%, var(--vermilion) 100%);
+}
+.clarity-range::-moz-range-thumb {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--paper-elev);
+  border: 1.5px solid var(--vermilion);
+}
+
+.craft-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.craft-line {
+  font-family: var(--serif);
+  font-size: clamp(18px, 4.6vw, 22px);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 26em;
+}
+.ink-link {
+  font-size: 13px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--hairline-strong);
+  padding-bottom: 2px;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+.ink-link:hover { color: var(--vermilion); border-color: var(--vermilion); }
+
+/* =====================================================
+   第三幕 · 留下的东西（瑞士独立画册目录）
+   ===================================================== */
+.act-index {
+  border-top: 1px solid var(--hairline);
+}
+.index-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: clamp(28px, 5svh, 46px);
+}
+.index-h2 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 7vw, 40px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(32px, 5svh, 48px);
+}
+.cat-group-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.cat-list {
+  border-top: 1px solid var(--hairline);
+}
+.cat-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px 20px;
+  padding: 21px 0;
+  border-bottom: 1px solid var(--hairline);
+  transition: padding-left 0.3s var(--ease), color 0.25s;
+}
+a.cat-row:hover, button.cat-row:hover {
+  padding-left: 8px;
+}
+a.cat-row:hover .cat-name, button.cat-row:hover .cat-name {
+  color: var(--vermilion);
+}
+.cat-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cat-name {
+  font-family: var(--serif);
+  font-size: clamp(18px, 4.6vw, 22px);
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--ink);
+  transition: color 0.25s;
+}
+.cat-sub {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.cat-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+.cat-arrow {
+  display: inline-block;
+  transition: transform 0.28s var(--ease);
+}
+a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
+
+.index-sublinks {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+}
+
+/* =====================================================
+   第四幕 · 递名片（真实比例 3D 实体双面压纹名片）
+   ===================================================== */
+.act-card {
+  border-top: 1px solid var(--hairline);
+  justify-content: space-between;
+  padding-top: calc(84px + env(safe-area-inset-top));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+}
+.card-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  perspective: 1200px;
+}
+.card-intro {
+  font-family: var(--serif);
+  font-size: clamp(22px, 5.8vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--ink);
+}
+
+.bizcard-scene {
+  width: min(100%, 404px);
+  aspect-ratio: 1.56;
+  min-height: 236px;
+  perspective: 1200px;
+}
+.bizcard {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s var(--ease);
+  cursor: pointer;
+  will-change: transform;
+}
+.bizcard.is-flipped {
+  transform: rotateY(180deg);
+}
+.bizcard-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  background-color: var(--card-bg);
+  background-image: var(--grain-url, none);
+  background-size: 140px 140px;
+  color: var(--card-ink);
+  border: 1px solid var(--card-edge);
+  box-shadow: var(--card-shadow), inset 0 1px 0 rgba(255, 250, 240, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.36);
+  padding: clamp(22px, 5.5vw, 28px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+/* 压纹纸面微光层 */
+.bizcard-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--gx, 28%) var(--gy, 22%), var(--card-sheen), transparent 62%);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.bizcard-face > * { position: relative; z-index: 1; }
+
+.bizcard-back {
+  transform: rotateY(180deg);
+}
+.card-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.card-brand {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--card-muted);
+  text-transform: uppercase;
+}
+.card-chop {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  border: 1px solid var(--vermilion);
+  color: var(--vermilion);
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.08;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.04em;
+}
+.card-identity h3 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+.card-identity p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--card-sub);
+  letter-spacing: 0.06em;
+}
+.card-bottom-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-edge);
+}
+.card-note {
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--card-sub);
+}
+.card-flip-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--card-muted);
+  white-space: nowrap;
+}
+
+/* 名片背面 */
+.card-creed {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--card-ink);
+}
+.card-creed li {
+  padding-left: 13px;
+  position: relative;
+}
+.card-creed li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 9px;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--vermilion);
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--card-edge);
+}
+.card-copy-btn {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--card-ink);
+  color: var(--card-bg);
+  transition: transform 0.2s var(--spring), opacity 0.2s;
+}
+.card-copy-btn:active { transform: scale(0.95); }
+.card-mail-link {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--card-sub);
+  border-bottom: 1px solid var(--card-edge);
+  padding-bottom: 1px;
+}
+
+.card-direct {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.copy-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--hairline-strong);
+  transition: color 0.2s, border-color 0.2s;
+}
+.copy-plain:hover { color: var(--vermilion); border-color: var(--vermilion); }
+
+.colophon {
+  width: 100%;
+  max-width: 1040px;
+  margin: 26px auto 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.colophon a:hover { color: var(--ink); }
+
+/* =====================================================
+   极简书签抽屉（36h 原貌 / 十六年履历）
+   ===================================================== */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 13, 12, 0.44);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s var(--ease);
+}
+.drawer-mask.is-open { opacity: 1; pointer-events: auto; }
+
+.drawer {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 102%);
+  width: min(100%, 540px);
+  max-height: 82svh;
+  overflow-y: auto;
+  background: var(--paper-elev);
+  color: var(--ink);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  border-top: 1px solid var(--hairline);
+  padding: 16px 24px calc(28px + env(safe-area-inset-bottom));
+  z-index: 100;
+  transition: transform 0.42s var(--ease);
+}
+.drawer.is-open { transform: translate(-50%, 0); }
+.drawer-bar {
+  width: 34px; height: 3px;
+  border-radius: 99px;
+  background: var(--hairline-strong);
+  margin: 0 auto 18px;
+}
+.drawer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.drawer-head h3 {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+}
+.drawer-close {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-3);
+  padding: 4px 6px;
+}
+.drawer-p {
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  margin-bottom: 12px;
+}
+.cv-list {
+  border-top: 1px solid var(--hairline);
+}
+.cv-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hairline);
+  align-items: baseline;
+}
+.cv-year {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.cv-role {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cv-res {
+  grid-column: 2;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* 轻提示 */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  padding: 9px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 120;
+  transition: opacity 0.25s var(--ease), transform 0.3s var(--ease);
+}
+.toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* 桌面端画册级横构图（不拉成细长条） */
+@media (min-width: 900px) {
+  .person-stage {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    text-align: left;
+    gap: 64px;
+  }
+  .person-copy {
+    align-items: flex-start;
+    max-width: 620px;
+  }
+  .person-h1 {
+    font-size: clamp(46px, 4.9vw, 68px);
+  }
+  .lens-wrap {
+    width: clamp(224px, 23vw, 286px);
+  }
+  .catalog-grid {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 56px;
+    align-items: start;
+  }
+  .bizcard-scene {
+    width: 440px;
+    min-height: 266px;
+  }
+  .drawer {
+    bottom: 50%;
+    border-radius: 18px;
+    border: 1px solid var(--hairline);
+    transform: translate(-50%, 58%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .drawer.is-open {
+    transform: translate(-50%, 50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; scroll-snap-type: none; }
+  .lens-ring, .folio-seal, .scroll-hair { animation: none !important; }
+  .bizcard { transition: transform 0.2s linear; }
+}
+</style>
 </head>
 <body>
-<div class="progress" id="progress" aria-hidden="true"></div>
 
-<div class="floatnav" id="floatnav">
-  <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/logo-mark.png" alt="" width="256" height="256">脉动无休<i>MAIDONG WUXIU</i></a>
-    <nav class="nav" aria-label="页内导航"><a href="#scenes">现场</a><a href="#ai">AI</a><a href="#works">作品</a><a href="#services" class="keep">服务</a><a href="#cv">履历</a><a href="blog/">文章</a><a href="#contact" class="nav-cta">聊一聊</a></nav>
-  </div>
-</div>
+<div class="read-thread" id="read-thread" aria-hidden="true"></div>
 
-<div class="hero-stage" id="top">
-  <header class="topbar">
-    <div class="wrap">
-      <a class="brand" href="#top"><img src="assets/logo-mark.png" alt="脉动无休标志" width="256" height="256">脉动无休<i>MAIDONG WUXIU</i></a>
-      <nav class="nav" aria-label="主导航"><a href="#scenes">现场</a><a href="#ai">AI</a><a href="#works">作品</a><a href="#services" class="keep">服务</a><a href="#cv">履历</a><a href="geo/">AI 可见度</a><a href="blog/">文章</a><a href="#contact" class="nav-cta">聊一聊</a></nav>
+<header class="folio-bar">
+  <a class="folio-mark" href="#act-1">
+    <span class="folio-seal" aria-hidden="true"></span>
+    <span>脉动无休</span>
+  </a>
+  <nav class="folio-nav" aria-label="章节">
+    <div class="folio-chapters">
+      <a class="chap-link is-active" href="#act-1" data-chap="act-1" aria-label="第一幕：人">I</a>
+      <a class="chap-link" href="#act-2" data-chap="act-2" aria-label="第二幕：手艺">II</a>
+      <a class="chap-link" href="#act-3" data-chap="act-3" aria-label="第三幕：作品与文章">III</a>
+      <a class="chap-link" href="#act-4" data-chap="act-4" aria-label="第四幕：名片">IV</a>
     </div>
-  </header>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap hero-grid">
-      <div class="hero-copy" id="hero-copy">
-        <p class="hero-who"><span>解睿 · 脉动无休 · JERRY</span><span>珠海</span><span>2010 年至今</span></p>
-        <h1 id="hero-title"><span class="ln"><i>只有你会的事，</i></span><span class="ln"><i>交给<span class="hl">别人做。</span></i></span></h1>
-        <p class="hero-sub">带过工地、门店和研发团队。现在<b>用 AI 干活</b>，帮小老板把只有他会的事，交到别人手上。</p>
-        <div class="hero-cta">
-          <a class="btn btn-ink" href="#services">我是老板，带个问题来 <span aria-hidden="true">↘</span></a>
-          <a class="btn" href="#cv">我在找人，先看履历 <span aria-hidden="true">↘</span></a>
-        </div>
-      </div>
-      <div class="hero-art" id="hero-art">
-        <span class="hero-tag">交接</span>
-        <figure class="print" style="margin:0"><img src="assets/v5/hero-handover.webp" width="1600" height="1073" alt="一只老练的手把画好步骤的清单递给另一只手" fetchpriority="high"></figure>
-        <div class="stamp" aria-hidden="true">
-          <svg viewBox="0 0 132 132"><defs><path id="cp" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs><text><textPath href="#cp">只有他会的 · 变成别人也会 · </textPath></text></svg>
-          <span class="core">一件<br>一件</span>
-        </div>
-      </div>
+    <div class="folio-tools">
+      <button class="ghost-tool" type="button" id="btn-sound" aria-pressed="false" aria-label="切换拨弦微声" title="拨弦微声">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+      </button>
+      <button class="ghost-tool" type="button" id="btn-theme" aria-pressed="false" aria-label="切换昼夜纸墨" title="宣纸 / 暗室">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
     </div>
-    <a class="scroll-cue" href="#scenes">往下看</a>
-  </section>
-</div>
-
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>施工现场</span><span>门店运营</span><span>研发团队</span><span>经营顾问</span><span>AI 产品</span><span>线上内容</span><span>施工现场</span><span>门店运营</span><span>研发团队</span><span>经营顾问</span><span>AI 产品</span><span>线上内容</span></div></div>
+  </nav>
+</header>
 
 <main>
-<section class="sec" id="scenes" aria-labelledby="scenes-t">
-  <div class="wrap">
-    <div class="sec-head" data-in="rise"><p class="kicker"><b>01</b>三种现场</p><h2 id="scenes-t">三种现场，同一种改法。</h2></div>
-    <div class="scn-grid">
-      <article class="scn" data-in="paper">
-        <figure><img src="assets/v5/scene-site.webp" width="1000" height="746" alt="旧房翻新工地，墙上贴着按顺序排好的工序板" loading="lazy"></figure>
-        <div class="scn-body"><span class="scn-no">现场 01</span><h3>施工现场</h3>
-          <p><b>卡在</b>工人按天结钱，今天来明天走，流程没人听。</p>
-          <p class="fix"><b>我改</b>工序顺序和交接责任：上一道没完，下一道不开工。</p></div>
-      </article>
-      <article class="scn" data-in="paper" style="--d:.1s">
-        <figure><img src="assets/v5/scene-store.webp" width="1000" height="746" alt="建材门店柜台前，老板和店员一起看报价单" loading="lazy"></figure>
-        <div class="scn-body"><span class="scn-no">现场 02</span><h3>门店运营</h3>
-          <p><b>卡在</b>只有老板会报价、会拍板，店员只负责动手。</p>
-          <p class="fix"><b>我改</b>把报价拆细，细到店员也算得出来。</p></div>
-      </article>
-      <article class="scn" data-in="paper" style="--d:.2s">
-        <figure><img src="assets/v5/scene-rnd.webp" width="1000" height="746" alt="研发团队围着同一张流程图工作" loading="lazy"></figure>
-        <div class="scn-body"><span class="scn-no">现场 03</span><h3>研发团队</h3>
-          <p><b>卡在</b>设计、产品、开发各说各的，靠开会凑到一起。</p>
-          <p class="fix"><b>我改</b>先定一张大家都认的流程图，再分头干。</p></div>
-      </article>
-    </div>
-    <article class="case" data-in="lift" aria-labelledby="case-t">
-      <div class="case-num">
-        <p class="case-k">一个做成的例子 · 2021—2024</p>
-        <p class="case-big" data-count="36">36<small>小时</small></p>
-        <p class="case-sub">翻新一套旧房，业主只在外面住一晚</p>
-        <p class="case-big b2" data-count="20">20<small>余个项目</small></p>
-      </div>
-      <div class="case-body">
-        <h3 id="case-t">把一套要几周、靠老师傅盯的翻新，排成别人照着能做的流程。</h3>
-        <dl>
-          <div><dt>原来</dt><dd>旧房翻新一做几周，业主得搬出去住，工期一拖再拖，现场离不开老师傅和项目经理。</dd></div>
-          <div><dt>我改</dt><dd>把人、材料、工具、工序一环环摆出来，找到卡工期的那一环，重排工序和交接；配上数字化工具，施工全程看得见。</dd></div>
-          <div><dt>结果</dt><dd>第一天早上交钥匙，第二天晚上拿回钥匙。这套流程交付了 20 余个项目，每做一个改一次。</dd></div>
-        </dl>
-      </div>
-    </article>
-    <p class="scn-close" data-in="rise">把<em>「只有某个人会的」</em>，变成<em>「别人也能做的」</em>。</p>
-  </div>
-</section>
-
-<section class="sec on-ink" id="ai" aria-labelledby="ai-t">
-  <div class="wrap ai-grid">
-    <div class="ai-art" data-in="slide"><figure class="print" style="margin:0"><img src="assets/v5/ai-crew.webp" width="1200" height="805" alt="一个人坐在海边窗前，几个纸做的小机器人分别递来胶片、评论卡、表格和代码" loading="lazy"></figure></div>
-    <div>
-      <div data-in="rise"><p class="kicker"><b>02</b>一个人 + AI</p><h2 id="ai-t">一个人，带一组 AI 干活。</h2>
-      <p class="lede">AI 负责跑腿，判断还是人来做。下面是最近真实做过的几件事。</p></div>
-      <div class="stats" data-in="lift">
-                <div class="stat"><span class="num" data-count="3691">3,691<small>条</small></span><p>客户评论，帮珠海一家建材店读完：客户问得最多的是价格，不是好不好看。</p></div>
-        <div class="stat"><span class="num" data-count="20">20<small>条</small></span><p>短视频，拆进 5 个拍摄场景，老板只要空出一天。</p></div>
-        <div class="stat"><span class="num" data-count="7">7<small>分钟</small></span><p>一张手写送货单，变成能直接打印、金额核对过的表格。</p></div>
-        <div class="stat"><span class="num" data-count="47000" data-fmt="wan">4.7<small>万</small></span><p>行代码。生意说这款产品，从设计到上线，我一个人加 AI 做完。</p></div>
-      </div>
-      <p class="ai-note">→ 我也教团队这样干活：每个人都多一组帮手。</p>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="works" aria-labelledby="works-t">
-  <div class="wrap">
-    <div class="sec-head" data-in="rise"><p class="kicker"><b>03</b>做好的东西</p><h2 id="works-t">先自己做通，再交出去。</h2><p class="lede">下面这几样都是我自己设计、写代码、上线的，可以直接点开看。</p></div>
-    <div class="works">
-      <a class="work feat" data-in="paper" href="https://sy.unfog.cn" target="_blank" rel="noopener">
-        <figure class="print"><img src="assets/v5/shot-shengyi.webp" width="1200" height="750" alt="生意说首页：选行业、说一段原话、AI 整理后由老板确认" loading="lazy"></figure>
-        <div class="feat-body"><div class="work-top"><span>01 · 生意说</span><span class="chip live">已上线</span></div><h3>生意说</h3><p>老板说一段话，AI 整理成客户信得过的内容；老板确认了才发。</p><span class="go">sy.unfog.cn <span>↗</span></span></div>
-      </a>
-      <div class="work-list">
-        <a class="work row" data-in="slide" href="https://zmb.unfog.cn" target="_blank" rel="noopener"><div class="work-top"><span>02 · 住明白</span><span class="chip live">已上线</span></div><h3>住明白</h3><p>装修见面前，先把真正要聊的事整理好。</p><span class="go">zmb.unfog.cn <span>↗</span></span></a>
-        <a class="work row" data-in="slide" style="--d:.08s"><div class="work-top"><span>03 · 诊断访谈</span><span class="chip proto">试用中</span></div><h3>找卡住的那一环</h3><p>一场能追问的对话，找出店里最卡的那一步。</p><span class="go" style="color:var(--ink-faint)">还在内部试</span></a>
-      </div>
-    </div>
-    <p class="works-foot">代码与工具也放在 <a href="https://github.com/xie1701" target="_blank" rel="noopener" style="text-decoration:underline;text-underline-offset:3px">GitHub · xie1701</a>。</p>
-  </div>
-</section>
-
-<section class="sec svc-band" id="services" aria-labelledby="svc-t">
-  <div class="wrap">
-    <div class="sec-head" data-in="rise"><p class="kicker"><b>04</b>怎么合作</p><h2 id="svc-t">五种合作方式，<br>每种都先说清楚三件事。</h2><p class="lede">你能拿到什么，要投入什么，我不碰什么。</p></div>
-    <div class="svcs">
-      <article class="svc lead" data-in="paper">
-        <span class="svc-no">01 · 经营顾问</span>
-        <h3>把只有你会干的事，<br>拆给店里别人干。</h3>
-        <dl>
-          <div><dt>你拿到</dt><dd>四到六周后，有一件原来只有你会的事，别人能照着做。</dd></div>
-          <div><dt>你投入</dt><dd>头两周我来得勤，之后每周半天，再之后每月一次。细活我干，你接单。</dd></div>
-          <div><dt>我不碰</dt><dd>卖货是你的本事，不承诺业绩。谁干什么先不变，我只把你手上的一件事写成步骤，交给你指定的人。</dd></div>
-        </dl>
-        <p class="first">第一步：挑一件最要紧的事，按一个月算。第一个月没交出去，第二个月就不做。</p>
-      </article>
-      <article class="svc tool" data-in="paper" style="--d:.1s">
-        <span class="badge-soon">即将上线</span>
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <span class="svc-no">02 · 小微企业 AI 改善工具</span>
-          <h3>说一句话，<br>它告诉你钱卡在哪。</h3>
-          <dl>
-            <div><dt>你拿到</dt><dd>卡在哪一步、卡了多久，一屏看清。</dd></div>
-            <div><dt>你投入</dt><dd>用手机说话就行，不用填表。</dd></div>
-            <div><dt>我不碰</dt><dd>不做考核，不监控员工。</dd></div>
-          </dl>
-          <p class="first"><a href="#contact">想第一批试用，微信说一声。</a></p>
+  <!-- 第一幕 · 人 -->
+  <section class="act act-person" id="act-1" aria-labelledby="hero-h1">
+    <canvas id="fog-canvas" aria-hidden="true"></canvas>
+    <div class="act-inner person-stage">
+      <div class="lens-wrap" id="lens-wrap">
+        <svg class="lens-ring" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+          <circle cx="120" cy="120" r="114" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 7"/>
+          <path d="M120 2v8M120 230v8M2 120h8M230 120h8" stroke="currentColor" stroke-width="1"/>
+          <path d="M40 36A114 114 0 0 1 102 8" stroke="var(--vermilion)" stroke-width="1.4"/>
+        </svg>
+        <div class="lens-aperture">
+          <picture>
+            <source srcset="assets/v6/avatar-stipple.webp" type="image/webp">
+            <img src="assets/v6/avatar-stipple.png" width="256" height="256" alt="脉动无休点刻肖像">
+          </picture>
         </div>
-        <figure><img src="assets/v5/tool-chain.webp" width="1000" height="746" alt="手机里传出的声波变成一条链子，其中一环是橙色的" loading="lazy"></figure>
-      </article>
-      <article class="svc" data-in="rise">
-        <span class="svc-no">03 · 线上内容共建</span>
-        <h3>店里做对的事，<br>让客户在网上看见。</h3>
-        <dl>
-          <div><dt>你拿到</dt><dd>每周一条短视频、一篇小红书、一篇文章；第一个月先把你店里的好处写成一份底稿。</dd></div>
-          <div><dt>你投入</dt><dd>老板本人开口。每周线上聊一次，或我每月上门拍半天。</dd></div>
-          <div><dt>我不碰</dt><dd>账号归你，不承诺爆款和询盘。</dd></div>
-        </dl>
-      </article>
-      <article class="svc" data-in="rise" style="--d:.08s">
-        <span class="svc-no">04 · AI 可见度诊断</span>
-        <h3>客户问豆包、DeepSeek<br>哪家好，会不会说到你。</h3>
-        <dl>
-          <div><dt>你拿到</dt><dd>一份诊断：AI 说不说得出你是谁，怎么改。</dd></div>
-          <div><dt>你投入</dt><dd>一次线上沟通，给我店名和公开账号。</dd></div>
-          <div><dt>我不碰</dt><dd>不刷量，不承诺排名。</dd></div>
-        </dl>
-        <p class="first"><a href="geo/">看诊断怎么做 ↗</a></p>
-      </article>
-      <article class="svc" data-in="rise" style="--d:.16s">
-        <span class="svc-no">05 · 带队</span>
-        <h3>全职或驻场，<br>带一支队伍。</h3>
-        <dl>
-          <div><dt>你拿到</dt><dd>一个能带人、也能自己上手做的负责人。</dd></div>
-          <div><dt>你投入</dt><dd>全职，或按项目驻场一段时间。</dd></div>
-          <div><dt>地点</dt><dd>珠海优先，也接受远程。</dd></div>
-        </dl>
-        <p class="first"><a href="#cv">先看履历 ↘</a></p>
-      </article>
-    </div>
-    <div class="faq">
-      <div class="qa" data-in="rise"><h3>你没做过我们这行？</h3><p>我不带你们行里的老习惯进来。一行人都用同一套做法，所以也都卡在同一个地方。</p></div>
-      <div class="qa" data-in="rise" style="--d:.08s"><h3>你进来，会不会打乱现在的生意？</h3><p>正在赚钱的部分先不动。每次只改一件事，改之前说好怎么看效果，看不到效果就退回原样。</p></div>
-      <div class="qa" data-in="rise" style="--d:.16s"><h3>店员学会了，跳槽怎么办？</h3><p>步骤写成纸、留在店里，人走了，换个人照着做就行。这正是要做的事。</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="method" aria-labelledby="method-t">
-  <div class="wrap">
-    <div class="sec-head" data-in="rise"><p class="kicker"><b>05</b>头三天</p><h2 id="method-t">不管哪种合作，头三天都一样。</h2></div>
-    <div class="days" data-in="lift">
-      <article class="day"><span class="day-big" aria-hidden="true">01</span><div class="day-body"><span class="day-no">第 1 天</span><h3>只看原始的东西</h3><p>报价单、送货单、聊天记录，不看整理过的报表。</p></div></article>
-      <article class="day"><span class="day-big" aria-hidden="true">02</span><div class="day-body"><span class="day-no">第 2 天</span><h3>找出卡住的那一环</h3><p>谁在等谁，等了多久，同样的错出了第几次。</p></div></article>
-      <article class="day"><span class="day-big" aria-hidden="true">03</span><div class="day-body"><span class="day-no">第 3 天</span><h3>带一个小改动走</h3><p>小到下周就能看出有没有用。</p></div></article>
-    </div>
-    <p class="days-out" data-in="rise"><span>不交厚报告</span><span>交一个能测的数字</span><span>和一个已经试过的改动</span></p>
-  </div>
-</section>
-
-<section class="cv-stage" id="cv" aria-labelledby="cv-t">
-  <div class="cv-sticky">
-    <div class="wrap">
-      <div class="cv-head" data-in="rise">
-        <div><p class="kicker"><b>06</b>经历</p><h2 id="cv-t">十几年，换过场子，<br>没换过要做的事。</h2></div>
-        <p class="cv-edu"><b>四川农业大学</b><br>木材科学与工程 · 工学学士<br>学过装修设计与施工、家具设计与制造</p>
+        <span class="lens-seal" aria-hidden="true">脉动</span>
       </div>
-      <div class="cv-track" id="cv-track">
-        <article class="cv-item"><span class="cv-year">2010—2014</span><span class="cv-role">装修公司创业 · 设计与施工</span><h3>从量房做到交房</h3><p><b>学到</b>工地的事不是讲出来的，是排出来的。</p></article>
-        <article class="cv-item"><span class="cv-year">2014—2018</span><span class="cv-role">VR / AR 产品负责人 · 浙江、上海</span><h3>空间展示做成产品</h3><p><b>学到</b>硬件和软件的团队，得先对上同一张图。</p></article>
-        <article class="cv-item"><span class="cv-year">2018—2021</span><span class="cv-role">企业软件实施与培训</span><h3>让买来的工具真有人用</h3><p><b>学到</b>工具好不好，看一线员工第二周还用不用。</p></article>
-        <article class="cv-item key"><span class="cv-year">2021—2024</span><span class="cv-role">名家色彩 · 创新产品经理</span><h3>36 小时翻新一套旧房</h3><p><b>做成</b>交付 20 余个项目。老师傅脑子里的东西，写下来就能教给人。</p></article>
-        <article class="cv-item"><span class="cv-year">2025—2026</span><span class="cv-role">安特美 · 董事长助理</span><h3>新业务、系统实施和培训</h3><p><b>学到</b>罚款带不动人，规则清楚、能做到，才带得动。</p></article>
-        <article class="cv-item now"><span class="cv-year">2026—NOW</span><span class="cv-role">无休科技 · 独立顾问与 AI 产品</span><h3>一个人加 AI，做顾问也做产品</h3><p><b>正在</b>给珠海本地门店做经营顾问与内容；小微企业 AI 改善工具即将上线。</p></article>
-      </div>
-      <div class="cv-bar" aria-hidden="true"><i></i><span>继续往下滚，时间往右走 →</span></div>
-    </div>
-  </div>
-</section>
 
-<section class="sec" id="writing" aria-labelledby="notes-t" style="padding-top:clamp(70px,9vw,120px)">
-  <div class="wrap">
-    <div class="sec-head" data-in="rise"><p class="kicker"><b>07</b>文章</p><h2 id="notes-t">写下来的想法。</h2></div>
-    <div class="notes">
-      <a class="note" data-in="rise" href="https://mp.weixin.qq.com/s/gS-_JfrXdcUueoFbKPbdpg" target="_blank" rel="noopener"><small>生意说的起点</small><h3>生意做得不差，为什么客户在网上就是找不到你？</h3></a>
-      <a class="note" data-in="rise" style="--d:.08s" href="https://mp.weixin.qq.com/s/u4DUKkpZEdGaxgrfWQvDow" target="_blank" rel="noopener"><small>住明白的起点</small><h3>与业主第一次见面的时间，留给真正该聊的事</h3></a>
-      <a class="note" data-in="rise" style="--d:.16s" href="blog/"><small>全部文章</small><h3>更多文章 ↗</h3></a>
+      <div class="person-copy">
+        <p class="person-kicker">UNFOG · 珠海</p>
+        <h1 class="person-h1" id="hero-h1">把重复的交出去，<br>把<em>判断</em>还给自己。</h1>
+        <p class="person-whisper">解睿 · Jerry<span>/</span>从来如此，就对吗？</p>
+      </div>
     </div>
-  </div>
-</section>
+
+    <a class="scroll-cue" href="#act-2" aria-label="翻到第二幕">
+      <span>拨雾</span>
+      <span class="scroll-hair" aria-hidden="true"></span>
+    </a>
+  </section>
+
+  <!-- 第二幕 · 手艺（28 根物理弦场） -->
+  <section class="act act-craft" id="act-2" aria-labelledby="craft-h2">
+    <div class="act-inner">
+      <div class="craft-top">
+        <span class="chap-label" id="craft-h2">II · UNFOG</span>
+        <div class="scene-tabs" role="tablist" aria-label="真实场景">
+          <button class="scene-tab" type="button" role="tab" aria-selected="true" data-scene="site">现场</button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="team">团队</button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="store">门店</button>
+        </div>
+      </div>
+
+      <div class="loom-stage" id="loom-stage" aria-label="拨开乱丝交互画布">
+        <canvas id="loom-canvas" aria-hidden="true"></canvas>
+        <span class="loom-state-tag" id="loom-tag">卡住 · <strong>28 团杂事缠在一处</strong></span>
+        <div class="loom-figure" id="loom-figure">
+          <div class="loom-metric" id="loom-metric">36h</div>
+          <p class="loom-caption" id="loom-caption">整套旧房翻新 · 交付 20+ 套</p>
+        </div>
+      </div>
+
+      <div class="loom-controls">
+        <div class="slider-row">
+          <button class="slider-end is-on" type="button" id="btn-tangle">卡住</button>
+          <input class="clarity-range" id="clarity-range" type="range" min="0" max="100" value="0" aria-label="拖动拨开卡点">
+          <button class="slider-end is-clear" type="button" id="btn-unfog">拨开</button>
+        </div>
+        <div class="craft-foot">
+          <p class="craft-line" id="craft-line">用 TOC 找唯一卡点，用 AI 接走重复细活。</p>
+          <button class="ink-link" type="button" id="btn-open-case">读 36 小时原貌 ↗</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三幕 · 留下的东西 -->
+  <section class="act act-index" id="act-3" aria-labelledby="index-h2">
+    <div class="act-inner">
+      <div class="index-head">
+        <div>
+          <p class="chap-label">III · WORKS &amp; WORDS</p>
+          <h2 class="index-h2" id="index-h2">做出来的，和写下来的。</h2>
+        </div>
+      </div>
+
+      <div class="catalog-grid">
+        <div>
+          <p class="cat-group-title">产品</p>
+          <div class="cat-list">
+            <a class="cat-row" href="https://sy.unfog.cn/" target="_blank" rel="noopener">
+              <div class="cat-main">
+                <span class="cat-name">生意说</span>
+                <span class="cat-sub">说一段话成文，你点头才发</span>
+              </div>
+              <span class="cat-meta"><span class="live-dot" aria-hidden="true"></span>已上线 <span class="cat-arrow">↗</span></span>
+            </a>
+            <a class="cat-row" href="https://zmb.unfog.cn/" target="_blank" rel="noopener">
+              <div class="cat-main">
+                <span class="cat-name">住明白</span>
+                <span class="cat-sub">装修见面前，先把真问题聊透</span>
+              </div>
+              <span class="cat-meta"><span class="live-dot" aria-hidden="true"></span>已上线 <span class="cat-arrow">↗</span></span>
+            </a>
+            <div class="cat-row">
+              <div class="cat-main">
+                <span class="cat-name">AI 改善工具</span>
+                <span class="cat-sub">对着说一句，看钱卡在哪一步</span>
+              </div>
+              <span class="cat-meta">即将上线</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p class="cat-group-title">文章</p>
+          <div class="cat-list">
+            <a class="cat-row" href="blog/20261125-01.html">
+              <div class="cat-main">
+                <span class="cat-name">连顶级销冠自己都在下滑，换多少批销售都没用</span>
+              </div>
+              <span class="cat-meta">2026·11 <span class="cat-arrow">→</span></span>
+            </a>
+            <a class="cat-row" href="blog/20261021-01.html">
+              <div class="cat-main">
+                <span class="cat-name">那是别人家的答案</span>
+              </div>
+              <span class="cat-meta">2026·10 <span class="cat-arrow">→</span></span>
+            </a>
+            <a class="cat-row" href="blog/20261015-01.html">
+              <div class="cat-main">
+                <span class="cat-name">做生意 ≠ 开公司</span>
+              </div>
+              <span class="cat-meta">2026·10 <span class="cat-arrow">→</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="index-sublinks">
+        <a class="ink-link" href="blog/">全部 9 篇文章 ↗</a>
+        <a class="ink-link" href="geo/">AI 可见度 · GEO ↗</a>
+        <button class="ink-link" type="button" id="btn-open-cv">十六年履历 ↓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四幕 · 递名片 -->
+  <section class="act act-card" id="act-4" aria-labelledby="card-h2">
+    <div class="act-inner card-stage">
+      <h2 class="card-intro" id="card-h2">不用寒暄，带一件事来。</h2>
+
+      <div class="bizcard-scene">
+        <div class="bizcard" id="bizcard" role="button" tabindex="0" aria-pressed="false" aria-label="脉动无休名片，点击翻面查看合作边界与联系方式">
+          <!-- 正面 -->
+          <div class="bizcard-face bizcard-front">
+            <div class="card-top-row">
+              <span class="card-brand">UNFOG.CN</span>
+              <span class="card-chop" aria-hidden="true">脉动</span>
+            </div>
+            <div class="card-identity">
+              <h3>脉动无休</h3>
+              <p>解睿 · Jerry · 珠海 / 远程</p>
+            </div>
+            <div class="card-bottom-row">
+              <span class="card-note">找卡点 · 建内容 · AI 可见度</span>
+              <span class="card-flip-hint">翻面 ↻</span>
+            </div>
+          </div>
+
+          <!-- 背面 -->
+          <div class="bizcard-face bizcard-back">
+            <ul class="card-creed">
+              <li>只做三件事：找卡点、建内容、让 AI 说清你是谁。</li>
+              <li>首月只解一件事，交不出结果不收下月。</li>
+              <li>不碰销售，不画大饼，判断归你自己。</li>
+            </ul>
+            <div class="card-actions">
+              <button class="card-copy-btn" type="button" data-copy="xie1701">复制微信 xie1701</button>
+              <a class="card-mail-link" href="mailto:xie1701@gmail.com">xie1701@gmail.com</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-direct">
+        <button class="copy-plain" type="button" data-copy="xie1701">微信 xie1701</button>
+        <button class="copy-plain" type="button" id="btn-flip-card">翻看边界 ↻</button>
+      </div>
+    </div>
+
+    <footer class="colophon">
+      <span>无休科技（珠海）有限公司 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026083279号-1</a></span>
+      <span><a href="geo/">GEO</a> · <a href="blog/">文章</a> · <a href="llms.txt">llms.txt</a> · <a href="https://github.com/xie1701" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </section>
 </main>
 
-<section class="contact on-ink" id="contact" aria-labelledby="contact-t">
-  <div class="wrap contact-grid">
-    <div data-in="rise">
-      <p class="kicker"><b>08</b>找我</p>
-      <h2 id="contact-t">带一件<em>具体的事</em>来。</h2>
-      <ol class="ways"><li>经营顾问：先挑一件事，按一个月算</li><li>线上内容或 AI 可见度诊断</li><li>全职或驻场带队</li></ol>
-    </div>
-    <div class="links" data-in="lift">
-      <button class="link" type="button" data-copy="xie1701"><span class="k">微信</span><span class="v">xie1701</span><span class="a">点击复制</span></button>
-      <button class="link" type="button" data-copy="xie1701@gmail.com"><span class="k">邮箱</span><span class="v">xie1701@gmail.com</span><span class="a">点击复制</span></button>
-      <a class="link" href="tel:+8616675610571"><span class="k">电话</span><span class="v">166 7561 0571</span><span class="a">拨打 ↗</span></a>
-      <a class="link" href="https://github.com/xie1701" target="_blank" rel="noopener"><span class="k">代码</span><span class="v">GitHub · xie1701</span><span class="a">打开 ↗</span></a>
-    </div>
+<!-- 抽屉遮罩 -->
+<div class="drawer-mask" id="drawer-mask" aria-hidden="true"></div>
+
+<!-- 抽屉 A：36 小时原貌 -->
+<aside class="drawer" id="drawer-case" role="dialog" aria-modal="true" aria-labelledby="case-title" aria-hidden="true">
+  <div class="drawer-bar" aria-hidden="true"></div>
+  <div class="drawer-head">
+    <h3 id="case-title">36 小时整套旧房翻新</h3>
+    <button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>
   </div>
-</section>
-<footer class="footer">
-  <div class="wrap"><span>脉动无休（解睿 / Jerry）· 本站由 无休科技（珠海）有限公司 运营 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">粤ICP备2026083279号-1</a></span><span><a href="geo/">AI 可见度</a> · <a href="blog/">文章 / BLOG</a> · <a href="llms.txt">llms.txt</a></span></div>
-</footer>
+  <p class="drawer-p">名家色彩期间（2021–2024），老房局改常规工期按周算，慢的从来不是师傅手艺，而是工种之间的空等、补料和返工。</p>
+  <p class="drawer-p">我用 TOC 关键链（CCPM）把工序重排：先锁定唯一制约工序，砍掉所有无意义的交接等待，把物料准备前置到进场之前。最终跑通 36 小时整套交钥匙，累计交付 20 余个项目。</p>
+  <p class="drawer-p">同一套思路放到软件建模（云实业 10 人团队），拆掉重复动作后建模成本降了 40%；放到本地门店，首月只解卡住老板最久的那一件事，四到六周交出别人也能照着做的版本。</p>
+</aside>
+
+<!-- 抽屉 B：十六年履历 -->
+<aside class="drawer" id="drawer-cv" role="dialog" aria-modal="true" aria-labelledby="cv-title" aria-hidden="true">
+  <div class="drawer-bar" aria-hidden="true"></div>
+  <div class="drawer-head">
+    <h3 id="cv-title">十六年，干同一门活</h3>
+    <button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>
+  </div>
+  <div class="cv-list">
+    <div class="cv-row"><span class="cv-year">2026–NOW</span><span class="cv-role">无休科技 · 联合创始人</span><span class="cv-res">经营顾问 + 自研上线「生意说」「住明白」</span></div>
+    <div class="cv-row"><span class="cv-year">2025–26</span><span class="cv-role">安特美（婵网）· 董事长助理</span><span class="cv-res">新业务推进 / ERP 与 MES 现场实施</span></div>
+    <div class="cv-row"><span class="cv-year">2021–24</span><span class="cv-role">名家色彩 · 创新产品经理</span><span class="cv-res">CCPM 重排工序，36 小时翻新交付 20+ 项目</span></div>
+    <div class="cv-row"><span class="cv-year">2018–21</span><span class="cv-role">住友科技 · 数字化负责人</span><span class="cv-res">酷家乐工具引入与现场辅导，覆盖 100+ 企业</span></div>
+    <div class="cv-row"><span class="cv-year">2014–18</span><span class="cv-role">云实业 / 狄拍 · 产品与项目</span><span class="cv-res">带 10 人团队建模降本 40%，服务 1,000+ 商家</span></div>
+    <div class="cv-row"><span class="cv-year">2010–14</span><span class="cv-role">睿库装饰 · 联合创始人</span><span class="cv-res">家装全周期现场交付，服务 200+ 家庭</span></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (() => {
-  const root = document.documentElement;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.classList.add('js-ready');
-  const loaded = () => root.classList.add('is-loaded');
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(loaded));
-  setTimeout(loaded, 700);
+  'use strict';
 
-  /* 区块出场 */
-  const els = document.querySelectorAll('[data-in]');
-  if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px 8% 0px', threshold: .05 });
-    els.forEach(el => io.observe(el));
-  } else els.forEach(el => el.classList.add('in'));
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const html = document.documentElement;
+  const metaTheme = document.getElementById('meta-theme');
 
-  /* 数字滚动 */
-  const nums = document.querySelectorAll('[data-count]');
-  const fmt = (el, v) => {
-    const unit = el.querySelector('small').outerHTML;
-    const t = el.dataset.fmt === 'wan' ? (v / 10000).toFixed(1) : Math.round(v).toLocaleString('en-US');
-    el.innerHTML = t + unit;
-  };
-  if (!reduce && 'IntersectionObserver' in window) {
-    const io2 = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return; io2.unobserve(e.target);
-      const el = e.target, end = +el.dataset.count, t0 = performance.now(), dur = 1300;
-      const step = now => { const k = Math.min(1, (now - t0) / dur); fmt(el, end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-      fmt(el, 0); requestAnimationFrame(step);
-    }), { threshold: .6 });
-    nums.forEach(n => io2.observe(n));
+  /* ---------- 0. 一次性轻棉纸颗粒平铺（零全屏滤镜开销） ---------- */
+  (() => {
+    const gc = document.createElement('canvas');
+    gc.width = 140; gc.height = 140;
+    const gctx = gc.getContext('2d');
+    const img = gctx.createImageData(140, 140);
+    let seed = 1337;
+    for (let i = 0; i < img.data.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      const v = (seed & 255) > 128 ? 255 : 0;
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = 7;
+    }
+    gctx.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty('--grain-url', `url(${gc.toDataURL('image/png')})`);
+  })();
+
+  /* ---------- 1. 克制古琴泛音引擎（仅用户主动启声时触发） ---------- */
+  let audioCtx = null;
+  let soundOn = false;
+  const btnSound = document.getElementById('btn-sound');
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
 
-  /* 滚动：进度条、悬浮导航、首屏景深、履历横移 */
-  const bar = document.getElementById('progress');
-  const nav = document.getElementById('floatnav');
-  const stage = document.querySelector('.hero-stage');
-  const copy = document.getElementById('hero-copy');
-  const art = document.getElementById('hero-art');
-  const cv = document.getElementById('cv');
-  const track = document.getElementById('cv-track');
-  const cvBar = cv.querySelector('.cv-bar');
-  const pinMQ = matchMedia('(min-width:1000px) and (min-height:640px)');
-  const depthMQ = matchMedia('(min-width:1000px) and (min-height:700px)');
-  let cvTravel = 0;
+  function playPluck(freq = 293.66, gainPeak = 0.055) {
+    if (!soundOn || reduced) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, now);
+    osc2.frequency.setValueAtTime(freq * 2, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    osc1.connect(g);
+    osc2.connect(g);
+    g.connect(audioCtx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 1.2);
+    osc2.stop(now + 1.2);
+  }
 
-  const layoutCV = () => {
-    const on = pinMQ.matches && !reduce;
-    root.classList.toggle('cv-pin', on);
-    if (!on) { cv.style.removeProperty('--cv-h'); track.style.transform = ''; return; }
-    cvTravel = Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-    cv.style.setProperty('--cv-h', (innerHeight + cvTravel) + 'px');
-  };
+  function playPaperTap() {
+    if (!soundOn || reduced) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(92, now + 0.07);
+    g.gain.setValueAtTime(0.035, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  }
 
-  let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    nav.classList.toggle('show', y > innerHeight * .8);
-    if (!reduce && depthMQ.matches) {
-      const travel = stage.offsetHeight - innerHeight;
-      const p = Math.min(1, Math.max(0, y / travel));
-      copy.style.transform = `translateY(${-p * 60}px)`; copy.style.opacity = 1 - p * .75;
-      art.style.transform = `translateY(${-p * 30}px) scale(${1 + p * .08}) rotate(${-p * 2.4}deg)`;
-    } else { copy.style.transform = ''; copy.style.opacity = ''; art.style.transform = ''; }
-    if (root.classList.contains('cv-pin')) {
-      const top = cv.offsetTop, len = cv.offsetHeight - innerHeight;
-      const p = Math.min(1, Math.max(0, (y - top) / len));
-      track.style.transform = `translate3d(${-p * cvTravel}px,0,0)`;
-      cvBar.style.setProperty('--cvp', p.toFixed(4));
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    btnSound.setAttribute('aria-pressed', String(soundOn));
+    if (soundOn) {
+      playPluck(329.63, 0.045);
+      showToast('已开启拨弦微声');
+    } else {
+      showToast('已静音');
+    }
+  });
+
+  /* ---------- 2. 昼夜纸墨切换（圆形墨晕扩散转场） ---------- */
+  const btnTheme = document.getElementById('btn-theme');
+  function applyTheme(next) {
+    html.setAttribute('data-theme', next);
+    metaTheme.setAttribute('content', next === 'ink' ? '#0E0D0C' : '#F3EDE2');
+    btnTheme.setAttribute('aria-pressed', String(next === 'ink'));
+  }
+  btnTheme.addEventListener('click', (e) => {
+    const next = html.getAttribute('data-theme') === 'ink' ? 'paper' : 'ink';
+    playPaperTap();
+    if (!reduced && document.startViewTransition) {
+      const x = e.clientX || window.innerWidth - 36;
+      const y = e.clientY || 28;
+      const endR = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const vt = document.startViewTransition(() => applyTheme(next));
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endR}px at ${x}px ${y}px)`] },
+          { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+        );
+      });
+    } else {
+      applyTheme(next);
+    }
+  });
+
+  /* ---------- 3. 顶部阅读细丝 & 章节标亮 ---------- */
+  const readThread = document.getElementById('read-thread');
+  const chapLinks = [...document.querySelectorAll('.chap-link')];
+  const acts = [...document.querySelectorAll('.act')];
+
+  function updateProgress() {
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, window.scrollY / max));
+    readThread.style.transform = `scaleX(${p.toFixed(4)})`;
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        const id = en.target.id;
+        chapLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.chap === id));
+      }
+    });
+  }, { threshold: 0.45 });
+  acts.forEach((a) => io.observe(a));
+
+  /* ---------- 4. 第一幕：雾中显影画布 + 肖像视差 ---------- */
+  const fogCanvas = document.getElementById('fog-canvas');
+  const fogCtx = fogCanvas.getContext('2d');
+  const act1 = document.getElementById('act-1');
+  const lensWrap = document.getElementById('lens-wrap');
+  let fogW = 0, fogH = 0, fogDpr = 1;
+  const wisps = [];
+  const ripples = [];
+
+  function resizeFog() {
+    const r = act1.getBoundingClientRect();
+    fogDpr = Math.min(window.devicePixelRatio || 1, 2);
+    fogW = r.width;
+    fogH = r.height;
+    fogCanvas.width = Math.round(fogW * fogDpr);
+    fogCanvas.height = Math.round(fogH * fogDpr);
+    fogCtx.setTransform(fogDpr, 0, 0, fogDpr, 0, 0);
+  }
+  resizeFog();
+
+  for (let i = 0; i < 6; i++) {
+    wisps.push({
+      ax: 0.15 + (i % 3) * 0.35,
+      ay: 0.2 + Math.floor(i / 3) * 0.55,
+      rx: 0.16 + i * 0.025,
+      ry: 0.14 + (i % 2) * 0.08,
+      speed: 0.00018 + i * 0.00004,
+      phase: i * 1.17,
+      radius: 190 + i * 42
+    });
+  }
+
+  function pushRipple(clientX, clientY) {
+    const r = act1.getBoundingClientRect();
+    const x = clientX - r.left;
+    const y = clientY - r.top;
+    if (x < 0 || y < 0 || x > r.width || y > r.height) return;
+    ripples.push({ x, y, life: 1 });
+    if (ripples.length > 26) ripples.shift();
+
+    if (!reduced) {
+      const nx = (x / r.width - 0.5) * 2;
+      const ny = (y / r.height - 0.5) * 2;
+      lensWrap.style.transform = `perspective(700px) rotateY(${(nx * 5.5).toFixed(2)}deg) rotateX(${(-ny * 5.5).toFixed(2)}deg)`;
+    }
+  }
+
+  act1.addEventListener('pointermove', (e) => pushRipple(e.clientX, e.clientY), { passive: true });
+  act1.addEventListener('pointerleave', () => { lensWrap.style.transform = ''; });
+
+  function drawFog(t) {
+    const isInk = html.getAttribute('data-theme') === 'ink';
+    fogCtx.clearRect(0, 0, fogW, fogH);
+
+    // 柔和雾云
+    for (const w of wisps) {
+      const cx = (w.ax + Math.sin(t * w.speed + w.phase) * w.rx) * fogW;
+      const cy = (w.ay + Math.cos(t * w.speed * 0.8 + w.phase) * w.ry) * fogH;
+      const g = fogCtx.createRadialGradient(cx, cy, 0, cx, cy, w.radius);
+      if (isInk) {
+        g.addColorStop(0, 'rgba(226, 93, 54, 0.055)');
+        g.addColorStop(0.55, 'rgba(239, 233, 221, 0.028)');
+        g.addColorStop(1, 'rgba(14, 13, 12, 0)');
+      } else {
+        g.addColorStop(0, 'rgba(181, 59, 26, 0.048)');
+        g.addColorStop(0.55, 'rgba(22, 20, 18, 0.028)');
+        g.addColorStop(1, 'rgba(243, 237, 226, 0)');
+      }
+      fogCtx.fillStyle = g;
+      fogCtx.beginPath();
+      fogCtx.arc(cx, cy, w.radius, 0, Math.PI * 2);
+      fogCtx.fill();
+    }
+
+    // 指尖拨雾清痕
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.life -= 0.018;
+      if (rp.life <= 0) { ripples.splice(i, 1); continue; }
+      const rad = 28 + (1 - rp.life) * 110;
+      const g = fogCtx.createRadialGradient(rp.x, rp.y, 0, rp.x, rp.y, rad);
+      const a = rp.life * (isInk ? 0.14 : 0.11);
+      g.addColorStop(0, isInk ? `rgba(239,233,221,${a})` : `rgba(255,252,245,${a * 1.4})`);
+      g.addColorStop(0.65, `rgba(181,59,26,${a * 0.45})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      fogCtx.fillStyle = g;
+      fogCtx.beginPath();
+      fogCtx.arc(rp.x, rp.y, rad, 0, Math.PI * 2);
+      fogCtx.fill();
+    }
+  }
+
+  /* ---------- 5. 第二幕：28 根物理弦场（拨乱归脉） ---------- */
+  const SCENES = {
+    site: {
+      stuckTag: '卡住 · <strong>28 道交接缠在一处</strong>',
+      clearTag: '归脉 · <strong>锁定唯一关键链</strong>',
+      metric: '36h',
+      caption: '整套旧房翻新 · 交付 20+ 套',
+      line: '用 TOC 找唯一卡点，用 AI 接走重复细活。',
+      noteFreq: 293.66
+    },
+    team: {
+      stuckTag: '卡住 · <strong>十个人在做同一套重复活</strong>',
+      clearTag: '归脉 · <strong>拆出标准，留出创意</strong>',
+      metric: '-40%',
+      caption: '十人团队建模成本',
+      line: '不是催人加班，是把不该人肉重复的那一段拆走。',
+      noteFreq: 329.63
+    },
+    store: {
+      stuckTag: '卡住 · <strong>老板每天被杂事拖满 14 小时</strong>',
+      clearTag: '归脉 · <strong>首月只解最堵的那一环</strong>',
+      metric: '1 件事',
+      caption: '四到六周交出别人能照做的版本',
+      line: '判断我不替你拿走，只把反复耗人的细活接出去。',
+      noteFreq: 392.00
     }
   };
-  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
-  addEventListener('scroll', req, { passive: true });
-  addEventListener('resize', () => { layoutCV(); req(); });
-  pinMQ.addEventListener && pinMQ.addEventListener('change', () => { layoutCV(); req(); });
-  layoutCV(); onScroll();
-  addEventListener('load', () => { layoutCV(); req(); });
 
-  /* 点击复制 */
-  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
-    const a = b.querySelector('.a'), old = '点击复制';
-    try { await navigator.clipboard.writeText(b.dataset.copy); a.textContent = '已复制 ✓'; }
-    catch (e) { a.textContent = '请手动复制'; }
-    b.classList.add('done');
-    setTimeout(() => { a.textContent = old; b.classList.remove('done'); }, 1800);
-  }));
+  let activeScene = 'site';
+  const loomStage = document.getElementById('loom-stage');
+  const loomCanvas = document.getElementById('loom-canvas');
+  const loomCtx = loomCanvas.getContext('2d');
+  const loomTag = document.getElementById('loom-tag');
+  const loomMetric = document.getElementById('loom-metric');
+  const loomCaption = document.getElementById('loom-caption');
+  const craftLine = document.getElementById('craft-line');
+  const rangeEl = document.getElementById('clarity-range');
+  const btnTangle = document.getElementById('btn-tangle');
+  const btnUnfog = document.getElementById('btn-unfog');
+  const sceneTabs = [...document.querySelectorAll('.scene-tab')];
+
+  let loomW = 0, loomH = 0, loomDpr = 1;
+  let targetClarity = reduced ? 1 : 0; // 0 = 卡住, 1 = 归脉
+  let pluckFired = false;
+  let userTouchedLoom = false;
+  let autoUnfogDone = false;
+  let autoUnfogTimer = null;
+
+  // 28 根独立弹簧物理弦，第 14 根（居中）是朱砂卡点弦
+  const STRAND_COUNT = 28;
+  const CORE_IDX = 14;
+  const strands = Array.from({ length: STRAND_COUNT }, (_, i) => {
+    const u = (i / (STRAND_COUNT - 1)) * 2 - 1; // -1 .. 1
+    const isCore = i === CORE_IDX;
+    return {
+      idx: i,
+      u,
+      isCore,
+      c: 0,           // 当前该弦清晰度
+      v: 0,           // 弹簧速度
+      stiff: isCore ? 0.085 : 0.052 + (i % 5) * 0.008,
+      damp: isCore ? 0.74 : 0.78 + (i % 3) * 0.025,
+      freq1: 1.6 + (i * 0.37) % 2.4,
+      freq2: 3.1 + (i * 0.61) % 3.2,
+      phase: i * 0.93,
+      knotX: 0.32 + ((i * 37) % 36) / 100,
+      knotAmp: isCore ? 0.34 : 0.18 + ((i * 19) % 24) / 100
+    };
+  });
+
+  function resizeLoom() {
+    const r = loomStage.getBoundingClientRect();
+    loomDpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    loomW = r.width;
+    loomH = r.height;
+    loomCanvas.width = Math.round(loomW * loomDpr);
+    loomCanvas.height = Math.round(loomH * loomDpr);
+    loomCtx.setTransform(loomDpr, 0, 0, loomDpr, 0, 0);
+  }
+  resizeLoom();
+
+  function setClarity(val, syncInput = true) {
+    targetClarity = Math.min(1, Math.max(0, val));
+    if (syncInput) rangeEl.value = String(Math.round(targetClarity * 100));
+    const cleared = targetClarity >= 0.6;
+    const sc = SCENES[activeScene];
+    loomTag.innerHTML = cleared ? sc.clearTag : sc.stuckTag;
+    btnTangle.classList.toggle('is-on', !cleared);
+    btnUnfog.classList.toggle('is-on', cleared);
+    if (targetClarity > 0.86 && !pluckFired) {
+      pluckFired = true;
+      playPluck(sc.noteFreq, 0.06);
+    } else if (targetClarity < 0.3) {
+      pluckFired = false;
+    }
+  }
+
+  function markUserLoom() {
+    userTouchedLoom = true;
+    if (autoUnfogTimer) { clearTimeout(autoUnfogTimer); autoUnfogTimer = null; }
+  }
+
+  rangeEl.addEventListener('input', () => { markUserLoom(); setClarity(Number(rangeEl.value) / 100, false); });
+  btnTangle.addEventListener('click', () => { markUserLoom(); setClarity(0); playPaperTap(); });
+  btnUnfog.addEventListener('click', () => { markUserLoom(); setClarity(1); });
+
+  // 滑入第二幕后，先给 0.55s 看见乱麻缠绕，再自动丝滑拨开一次；不抢用户手
+  const act2El = document.getElementById('act-2');
+  if (reduced) {
+    setClarity(1, true);
+    autoUnfogDone = true;
+  } else {
+    const loomIO = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting && !autoUnfogDone && !userTouchedLoom) {
+          autoUnfogDone = true;
+          autoUnfogTimer = setTimeout(() => {
+            if (!userTouchedLoom) setClarity(1, true);
+          }, 550);
+          loomIO.disconnect();
+        }
+      }
+    }, { threshold: 0.48 });
+    loomIO.observe(act2El);
+  }
+
+  // 支持直接在物理弦场上按住拖动或轻点切换
+  let dragStartX = 0, dragStartC = 0, dragging = false, movedDist = 0;
+  loomStage.addEventListener('pointerdown', (e) => {
+    markUserLoom();
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartC = targetClarity;
+    movedDist = 0;
+    loomStage.setPointerCapture(e.pointerId);
+  });
+  loomStage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX;
+    movedDist = Math.max(movedDist, Math.abs(dx));
+    if (movedDist > 6) {
+      setClarity(dragStartC + dx / Math.max(180, loomW * 0.55));
+    }
+  });
+  loomStage.addEventListener('pointerup', () => {
+    if (!dragging) return;
+    dragging = false;
+    if (movedDist <= 6) {
+      setClarity(targetClarity > 0.5 ? 0 : 1);
+    } else if (targetClarity > 0.72) {
+      setClarity(1);
+    } else if (targetClarity < 0.25) {
+      setClarity(0);
+    }
+  });
+
+  // 切换场景：先轻弹一点乱流，再顺畅呈现该场景
+  sceneTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const key = tab.dataset.scene;
+      if (key === activeScene) return;
+      activeScene = key;
+      sceneTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+      const sc = SCENES[key];
+      loomMetric.textContent = sc.metric;
+      loomCaption.textContent = sc.caption;
+      craftLine.textContent = sc.line;
+      // 给所有弦一记柔和脉冲，像换了一根琴弦
+      strands.forEach((s) => { s.v -= 0.055; });
+      setClarity(targetClarity, true);
+      playPluck(sc.noteFreq, 0.042);
+    });
+  });
+
+  function drawLoom(t) {
+    const isInk = html.getAttribute('data-theme') === 'ink';
+    loomCtx.clearRect(0, 0, loomW, loomH);
+
+    let sumC = 0;
+    for (const s of strands) {
+      if (reduced) {
+        s.c = targetClarity;
+      } else {
+        const force = (targetClarity - s.c) * s.stiff;
+        s.v = (s.v + force) * s.damp;
+        s.c += s.v;
+      }
+      sumC += s.c;
+    }
+    const avgC = Math.min(1, Math.max(0, sumC / STRAND_COUNT));
+
+    // 中央活字随清晰度去模糊凝聚
+    const blurPx = ((1 - avgC) * 3.8).toFixed(2);
+    const metricOp = (0.28 + avgC * 0.72).toFixed(3);
+    const scale = (0.94 + avgC * 0.06).toFixed(4);
+    loomMetric.style.filter = `blur(${blurPx}px)`;
+    loomMetric.style.opacity = metricOp;
+    loomMetric.style.transform = `scale(${scale})`;
+    loomCaption.style.opacity = (0.35 + avgC * 0.65).toFixed(3);
+
+    const midY = loomH * 0.5;
+    const steps = 44;
+
+    // 先画 27 根杂丝
+    for (const s of strands) {
+      if (s.isCore) continue;
+      const c = Math.min(1.15, Math.max(-0.15, s.c));
+      const chaos = 1 - Math.min(1, Math.max(0, c));
+      // 归脉后，杂丝整齐让开中央视野，分列上下静谧细纹
+      const sign = s.idx < CORE_IDX ? -1 : 1;
+      const rank = s.idx < CORE_IDX ? (CORE_IDX - s.idx) / CORE_IDX : (s.idx - CORE_IDX) / (STRAND_COUNT - 1 - CORE_IDX);
+      const calmY = midY + sign * (loomH * 0.27 + rank * loomH * 0.19);
+      const tangledBaseY = midY + s.u * loomH * 0.11;
+      const baseY = tangledBaseY * chaos + calmY * (1 - chaos);
+
+      loomCtx.beginPath();
+      for (let k = 0; k <= steps; k++) {
+        const p = k / steps;
+        const x = p * loomW;
+        // 中央区缠绕最强，两端微收
+        const env = Math.sin(p * Math.PI);
+        const knotPull = Math.exp(-Math.pow((p - s.knotX) * 4.2, 2));
+        const wave =
+          Math.sin(p * Math.PI * s.freq1 + t * 0.0014 + s.phase) * loomH * s.knotAmp * env +
+          Math.cos(p * Math.PI * s.freq2 - t * 0.0021 + s.phase * 1.4) * loomH * 0.11 * knotPull;
+        const y = baseY + wave * chaos + Math.sin(p * Math.PI * 2 + t * 0.0005 + s.phase) * 1.1 * (1 - chaos);
+        if (k === 0) loomCtx.moveTo(x, y);
+        else loomCtx.lineTo(x, y);
+      }
+      const alpha = isInk ? (0.075 + chaos * 0.27) : (0.07 + chaos * 0.25);
+      loomCtx.strokeStyle = isInk ? `rgba(239,233,221,${alpha.toFixed(3)})` : `rgba(22,20,18,${alpha.toFixed(3)})`;
+      loomCtx.lineWidth = 0.65 + chaos * 0.55;
+      loomCtx.stroke();
+    }
+
+    // 再画第 14 根朱砂卡点弦（主角）
+    const core = strands[CORE_IDX];
+    const cc = Math.min(1.15, Math.max(-0.15, core.c));
+    const coreChaos = 1 - Math.min(1, Math.max(0, cc));
+
+    loomCtx.beginPath();
+    for (let k = 0; k <= steps; k++) {
+      const p = k / steps;
+      const x = p * loomW;
+      const env = Math.sin(p * Math.PI);
+      const jitter = Math.sin(p * 26 + t * 0.011) * 9 * coreChaos * env;
+      const bend = Math.sin(p * Math.PI * 2.4 + t * 0.0022) * loomH * 0.22 * coreChaos * env;
+      // 刚拉直瞬间保留轻微琴弦弹性余震
+      const twang = Math.sin(p * Math.PI) * core.v * 140;
+      const y = midY + bend + jitter + twang;
+      if (k === 0) loomCtx.moveTo(x, y);
+      else loomCtx.lineTo(x, y);
+    }
+    loomCtx.strokeStyle = isInk ? '#E25D36' : '#B53B1A';
+    loomCtx.lineWidth = 1.6 + (1 - coreChaos) * 0.6;
+    loomCtx.stroke();
+
+    // 归脉态两端落极细朱砂锚点
+    if (1 - coreChaos > 0.5) {
+      const dotA = ((1 - coreChaos) - 0.5) * 2;
+      loomCtx.fillStyle = isInk ? `rgba(226,93,54,${dotA.toFixed(2)})` : `rgba(181,59,26,${dotA.toFixed(2)})`;
+      const pad = Math.max(22, loomW * 0.06);
+      loomCtx.beginPath();
+      loomCtx.arc(pad, midY, 3, 0, Math.PI * 2);
+      loomCtx.arc(loomW - pad, midY, 3, 0, Math.PI * 2);
+      loomCtx.fill();
+    }
+  }
+
+  /* ---------- 统一动画循环 ---------- */
+  function frame(t) {
+    drawFog(t);
+    drawLoom(t);
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  if (reduced) {
+    drawFog(0);
+    drawLoom(0);
+  } else {
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', () => {
+    resizeFog();
+    resizeLoom();
+    if (reduced) { drawFog(0); drawLoom(0); }
+  });
+
+  /* ---------- 6. 第四幕：3D 实体压纹名片 ---------- */
+  const bizcard = document.getElementById('bizcard');
+  const btnFlipCard = document.getElementById('btn-flip-card');
+  const faces = [...bizcard.querySelectorAll('.bizcard-face')];
+
+  function toggleCard() {
+    const flipped = bizcard.classList.toggle('is-flipped');
+    bizcard.setAttribute('aria-pressed', String(flipped));
+    btnFlipCard.textContent = flipped ? '翻回正面 ↻' : '翻看边界 ↻';
+    playPaperTap();
+  }
+
+  bizcard.addEventListener('click', (e) => {
+    if (e.target.closest('button, a')) return;
+    toggleCard();
+  });
+  bizcard.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target.closest('button, a')) return;
+      e.preventDefault();
+      toggleCard();
+    }
+  });
+  btnFlipCard.addEventListener('click', toggleCard);
+
+  bizcard.addEventListener('pointermove', (e) => {
+    if (reduced) return;
+    const r = bizcard.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * 100;
+    const py = ((e.clientY - r.top) / r.height) * 100;
+    faces.forEach((f) => {
+      f.style.setProperty('--gx', `${px.toFixed(1)}%`);
+      f.style.setProperty('--gy', `${py.toFixed(1)}%`);
+    });
+  }, { passive: true });
+
+  /* ---------- 7. 极简书签抽屉与复制 ---------- */
+  const mask = document.getElementById('drawer-mask');
+  const drawers = {
+    case: document.getElementById('drawer-case'),
+    cv: document.getElementById('drawer-cv')
+  };
+  let openDrawer = null;
+
+  function showDrawer(name) {
+    closeAllDrawers();
+    openDrawer = drawers[name];
+    if (!openDrawer) return;
+    mask.classList.add('is-open');
+    mask.setAttribute('aria-hidden', 'false');
+    openDrawer.classList.add('is-open');
+    openDrawer.setAttribute('aria-hidden', 'false');
+    playPaperTap();
+  }
+  function closeAllDrawers() {
+    mask.classList.remove('is-open');
+    mask.setAttribute('aria-hidden', 'true');
+    Object.values(drawers).forEach((d) => {
+      d.classList.remove('is-open');
+      d.setAttribute('aria-hidden', 'true');
+    });
+    openDrawer = null;
+  }
+
+  document.getElementById('btn-open-case').addEventListener('click', () => showDrawer('case'));
+  document.getElementById('btn-open-cv').addEventListener('click', () => showDrawer('cv'));
+  mask.addEventListener('click', closeAllDrawers);
+  document.querySelectorAll('[data-close-drawer]').forEach((b) => b.addEventListener('click', closeAllDrawers));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openDrawer) closeAllDrawers(); });
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 2200);
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const text = btn.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      playPluck(440, 0.04);
+      showToast(`已收进剪贴板：${text}`);
+    });
+  });
 })();
 </script>
 </body>
