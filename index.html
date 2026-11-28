@@ -107,7 +107,8 @@
    "description": "老板对着它说一句话，它告诉你钱卡在哪一步、卡了多久。不用填表，不做考核，不监控员工。"
   },
   {"@type": "SoftwareApplication", "name": "生意说", "url": "https://sy.unfog.cn/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "老板说一段话，AI 整理成客户信得过的内容，老板确认了才发。"},
-  {"@type": "SoftwareApplication", "name": "住明白", "url": "https://zmb.unfog.cn/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "装修见面前，用 AI 访谈先把真正要聊的事整理好。"}
+  {"@type": "SoftwareApplication", "name": "住明白", "url": "https://zmb.unfog.cn/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web, 微信", "author": {"@id": "https://unfog.cn/#person"}, "description": "装修见面前，用 AI 访谈先把真正要聊的事整理好。"},
+  {"@type": "CreativeWork", "@id": "https://unfog.cn/toc/#work", "name": "留住最后一个卡点", "url": "https://unfog.cn/toc/", "inLanguage": "zh-CN", "creator": {"@id": "https://unfog.cn/#person"}, "about": [{"@type": "Thing", "name": "制约理论（TOC）"}, {"@type": "Thing", "name": "人工智能与知识工作"}], "description": "十章手机交互有声手稿：从 1984 年的五只火柴碗讲到人工智能时代的活人方向盘，把四十年制约理论的演化、百年防过产的尺子，以及机器把「怎么做」扩宽一万倍之后活人凭什么安身立命，一次讲透。"}
  ]
 }
 </script>
@@ -759,6 +760,11 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
   align-items: center;
 }
 
+/* 第三幕尾：手稿 / 交互演示（通栏，与产品、文章同一套行式语言） */
+.cat-feature {
+  margin-top: clamp(30px, 5svh, 46px);
+}
+
 /* =====================================================
    第四幕 · 递名片（真实比例 3D 实体双面压纹名片）
    ===================================================== */
@@ -1378,6 +1384,19 @@ a.cat-row:hover .cat-arrow { transform: translate(3px, -2px); }
               <span class="cat-meta">2026·10 <span class="cat-arrow">→</span></span>
             </a>
           </div>
+        </div>
+      </div>
+
+      <div class="cat-feature">
+        <p class="cat-group-title">手稿 · 交互演示</p>
+        <div class="cat-list">
+          <a class="cat-row" href="toc/">
+            <div class="cat-main">
+              <span class="cat-name">留住最后一个卡点</span>
+              <span class="cat-sub">十章有声手稿：从五只火柴碗，讲到 AI 时代的活人方向盘</span>
+            </div>
+            <span class="cat-meta"><span class="live-dot" aria-hidden="true"></span>可听可划 <span class="cat-arrow">↗</span></span>
+          </a>
         </div>
       </div>
 

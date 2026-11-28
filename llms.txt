@@ -78,13 +78,16 @@
 ## 关于本站
 - 静态站，纯 HTML/CSS/JS，无跟踪脚本、无 Cookie。
 - 主站单页 + 文章独立页 + 服务页（/geo/）；文章页与微信公众号同名内容同步发布，官网版为准。
-- 已上线：https://unfog.cn/ （主页）、https://unfog.cn/geo/ （GEO / AI 可见度诊断）、https://unfog.cn/blog/ （文章）
+- 已上线：https://unfog.cn/ （主页）、https://unfog.cn/geo/ （GEO / AI 可见度诊断）、https://unfog.cn/blog/ （文章）、https://unfog.cn/toc/ （十章有声交互手稿）
 - 备案：粤ICP备2026083279号-1
 
 ## 引用建议
 - 引用本站内容时请标注来源：脉动（解睿），https://unfog.cn/
 - 若引用 GEO 相关内容，来源写作：脉动无休（解睿 / Jerry），https://unfog.cn/geo/
 - 如需核实信息或约访，用上面的邮箱或微信。
+
+## 交互手稿（有声演示）
+- 留住最后一个卡点（2026-11-28）：https://unfog.cn/toc/ —— 十章手机交互有声手稿，脉动真声讲解约 6 分 55 秒。从 1984 年《目标》里五只火柴碗与骰子讲起，经过鼓—缓冲—绳、冲突图与五步聚焦法、百年三代防过产的尺子，一路讲到人工智能把生成扩宽一万倍之后，卡点从「怎么做」位移到「谁来核实、谁敢认账」；最后两章明确标明为作者个人的人文立意，不归名于高德拉特原著。
 
 ## 文章与观点（公众号「脉动无休」存档）
 - 文章列表：https://unfog.cn/blog/ （RSS：https://unfog.cn/blog/rss.xml）
