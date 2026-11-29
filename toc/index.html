@@ -103,12 +103,28 @@ html, body {
   }
 }
 
-/* 顶部极细全程章序进度线 */
+/* 顶部极细全程章序进度线（带 10 道刻度，一眼知道自己讲到第几章） */
 .progress-track {
   width: 100%;
   height: 2.5px;
   background: var(--rule);
   flex-shrink: 0;
+  position: relative;
+}
+
+.progress-track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(10% - 1.2px),
+    var(--paper-bg) calc(10% - 1.2px),
+    var(--paper-bg) 10%
+  );
+  opacity: 0.9;
 }
 
 .progress-fill {
@@ -219,12 +235,22 @@ html, body {
 }
 
 .live-caption {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
-  line-height: 1.54;
+  line-height: 1.5;
   letter-spacing: 0.02em;
   color: var(--ink-primary);
   max-width: 100%;
+}
+
+/* 字幕换句时轻轻浮起，不是硬切 */
+.cap-in {
+  animation: capIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes capIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* 本章精细可拖拽时间滑轨（22px 拇指热区 / 2px 极细视觉线） */
@@ -1920,11 +1946,14 @@ class TactileSFX {
 }
 
 
-/* 留住最后一个卡点 · 物理场与跨章形态转场图形引擎 v5.0
- * 特点：
- * 1. 全十章共享 220 颗活粒子宇宙，切章触发 0.72s 真实弹簧形变转场（Spring Morph）而非干巴巴淡入；
- * 2. 昼/夜与暗夜破晓切换采用真实圆形光学墨晕/晨曦扩散波；
- * 3. 画布砍掉 65% 解释性文字，只留极简雕塑铭文 + 可把玩的连续物理场与阻尼弦/磁针。
+/* 留住最后一个卡点 · 「图解版」场景引擎 v6.0
+ * 设计原则（这是这一版唯一的规矩）：
+ *   1. 每一屏只画一件能被指认的具体东西——碗、鼓、绳子、时间轴、闸门、漏斗、柱子、石碑、罗盘。
+ *      不再用 220 颗粒子当主角，粒子只做极淡的背景尘埃。
+ *   2. 画面跟着配音走：每个元素都绑定到「配音说到它的那一句」，那一句开口它才出现，0.55 秒淡入。
+ *      听众听到什么，就在同一秒看见什么。
+ *   3. 图上文字最小 14 逻辑 px、对比度不低于 7:1；数字必须会动（25 件、3.5、×10,000、×5、0、20+）。
+ *   4. 一章一句铭文收口（drawFoot），把这一屏的话钉在纸面上。
  */
 class HumanistStage {
   constructor(canvas, shellEl, sfx) {
@@ -1938,55 +1967,32 @@ class HumanistStage {
     this.S = 1;
     this.cssW = 390;
     this.cssH = 440;
+    this.offX = 0;
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
 
     this.chIdx = 0;
     this.voiceTime = 0;
     this.freeTime = 0;
-    this.morphT = 1; // 0 -> 1 跨章形态变形进度
+    this.morphT = 1;
 
-    // 昼夜纸墨状态 + 圆形光学墨晕扩散波
     this.inkMix = 0;
     this.targetInkMix = 0;
     this.ripple = { active: false, r: 0, maxR: 800, cx: 195, cy: 220, toInk: 1 };
-
-    // 指针实时扰动场（用于拨弦、压测、视差）
     this.pointer = { down: false, x: 195, y: 220, vx: 0, vy: 0 };
 
-    // 手工棉纸微纹理缓存（140×140）
-    this.grainCanvas = document.createElement("canvas");
-    this.grainCanvas.width = 140;
-    this.grainCanvas.height = 140;
-    this.buildPaperGrain();
-
-    // 全程共享 220 颗活粒子宇宙（跨章连续存在并弹簧飞迁）
-    this.N = 220;
-    this.swarm = [];
-    for (let i = 0; i < this.N; i++) {
-      this.swarm.push({
-        x: 195 + Math.cos(i * 2.399) * 90,
-        y: 220 + Math.sin(i * 2.399) * 90,
-        vx: 0,
-        vy: 0,
-        tx: 195,
-        ty: 220,
-        r: 1.6 + (i % 5) * 0.42,
-        seed: i,
-        u: i / this.N,
-        v: ((i * 37) % 100) / 100 - 0.5,
-        kind: i % 10 === 0 ? 2 : (i % 3 === 0 ? 1 : 0) // 2=真金/核心 1=朱砂 0=墨/尘
+    // 背景尘埃（只做空气感，不做形状）
+    this.DUST = 64;
+    this.dust = [];
+    for (let i = 0; i < this.DUST; i++) {
+      this.dust.push({
+        x: Math.random(), y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.006,
+        vy: -0.002 - Math.random() * 0.004,
+        r: 0.5 + Math.random() * 1.3,
+        a: 0.06 + Math.random() * 0.14
       });
     }
 
-    // 物理阻尼子状态
-    this.ch02StringPluck = 0;
-    this.ch03WedgeSplit = 0;
-    this.ch08RopeSag = 0;
-    this.ch08RopeVel = 0;
-    this.ch10NeedleAngle = 0;
-    this.ch10NeedleVel = 0;
-
-    // 互动覆盖状态
     this.manual = {
       ch01Rolls: 0,
       ch01LastAutoStep: -1,
@@ -1998,44 +2004,48 @@ class HumanistStage {
       ch04Era: null,
       ch05Form: null,
       ch06NewRule: null,
-      ch07Pow: null, // 0..4 连续浮点倍率（支持手指上下连续拖动）
+      ch07Pow: null,
       ch08RopeOn: null,
       ch09Dawn: null,
       ch10MottoIdx: 0,
       ch10Stamped: false
     };
 
+    // 手势/物理小状态
+    this.dragY = 0;
+    this.spring = [0, 0, 0, 0];
+    this.grainCanvas = document.createElement("canvas");
+    this.grainCanvas.width = 140;
+    this.grainCanvas.height = 140;
+    this.buildPaperGrain();
+
     this.measure();
   }
 
+  /* ---------------- 纸纹 ---------------- */
   buildPaperGrain() {
-    const gctx = this.grainCanvas.getContext("2d");
-    const img = gctx.createImageData(140, 140);
+    const g = this.grainCanvas.getContext("2d");
+    const img = g.createImageData(140, 140);
     let seed = 1701;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
     for (let i = 0; i < img.data.length; i += 4) {
-      const v = Math.floor((rand() - 0.5) * 20 + 128);
-      img.data[i] = v;
-      img.data[i + 1] = v - 2;
-      img.data[i + 2] = v - 5;
-      img.data[i + 3] = 11;
+      const v = Math.floor((rand() - 0.5) * 18 + 128);
+      img.data[i] = v; img.data[i + 1] = v - 2; img.data[i + 2] = v - 5; img.data[i + 3] = 10;
     }
-    gctx.putImageData(img, 0, 0);
+    g.putImageData(img, 0, 0);
   }
 
+  /* ---------------- 尺寸 ---------------- */
   measure() {
     const rect = this.canvas.getBoundingClientRect();
     const cssW = Math.max(300, rect.width || 390);
     const cssH = Math.max(215, rect.height || 420);
 
-    // 场景缩放：大屏上保持「逻辑短边 ≈ 440」的构图比例，再整体放大到真实像素，
-    // 这样 1750 行按固定像素画的细节在大屏上照样有力，而不是被拉成一层薄薄的线。
-    this.S = Math.min(2.6, Math.max(1, Math.min(cssW, cssH) / 405));
-    this.W = cssW / this.S;
+    // 逻辑画面不超过 1.55:1，超宽的余量切开留白，构图比例才稳
+    this.S = Math.min(2.8, Math.max(1, Math.min(cssW / 1.55, cssH) / 405));
+    this.W = Math.min(cssW / this.S, 405 * 1.55);
     this.H = cssH / this.S;
+    this.offX = Math.max(0, (cssW - this.W * this.S) / 2);
     this.cssW = cssW;
     this.cssH = cssH;
 
@@ -2046,32 +2056,51 @@ class HumanistStage {
 
   clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
   lerp(a, b, t) { return a + (b - a) * t; }
-  ease(t) {
-    const x = this.clamp(t, 0, 1);
-    return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  ease(t) { const x = this.clamp(t, 0, 1); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  easeOut(t) { const x = this.clamp(t, 0, 1); return 1 - Math.pow(1 - x, 3); }
+
+  /* ---------------- 配色（纸/墨双态） ---------------- */
+  mix(c1, c2, a = 1, m = this.inkMix) {
+    const r = Math.round(this.lerp(c1[0], c2[0], m));
+    const g = Math.round(this.lerp(c1[1], c2[1], m));
+    const b = Math.round(this.lerp(c1[2], c2[2], m));
+    return `rgba(${r},${g},${b},${a})`;
   }
-  easeOutCubic(t) {
-    const x = this.clamp(t, 0, 1);
-    return 1 - Math.pow(1 - x, 3);
+  ink(a = 1) { return this.mix([24, 21, 18], [245, 239, 228], a); }
+  muted(a = 1) { return this.mix([78, 70, 60], [216, 206, 192], a); }
+  accent(a = 1) { return this.mix([176, 58, 32], [238, 108, 70], a); }
+  ochre(a = 1) { return this.mix([138, 96, 26], [236, 186, 88], a); }
+  sage(a = 1) { return this.mix([38, 96, 72], [110, 198, 160], a); }
+  paper(a = 1) { return this.mix([245, 239, 228], [21, 19, 17], a); }
+
+  /* ---------------- 节拍：把画面钉在配音上 ---------------- */
+  caps() {
+    const ch = (typeof CHAPTERS !== "undefined" && CHAPTERS[this.chIdx]) ? CHAPTERS[this.chIdx] : null;
+    return (ch && ch.captions) ? ch.captions : [];
+  }
+  beatAt(t) {
+    const c = this.caps();
+    let b = 0;
+    for (let i = 0; i < c.length; i++) if (t >= c[i].t0 - 0.10) b = i;
+    return b;
+  }
+  capStart(k) {
+    const c = this.caps();
+    if (!c.length) return 0;
+    const i = Math.max(0, Math.min(c.length - 1, k));
+    return c[i].t0;
+  }
+  // 第 k 句开口那一刻淡入，返回 0..1
+  rv(k, t, b, dur = 0.55) {
+    if (b < k) return 0;
+    return this.easeOut(this.clamp((t - this.capStart(k)) / dur, 0, 1));
   }
 
-  mixRGBA(cPaper, cInk, alpha, m = this.inkMix) {
-    const r = Math.round(this.lerp(cPaper[0], cInk[0], m));
-    const g = Math.round(this.lerp(cPaper[1], cInk[1], m));
-    const b = Math.round(this.lerp(cPaper[2], cInk[2], m));
-    return `rgba(${r},${g},${b},${alpha})`;
-  }
-
-  ink(a = 1) { return this.mixRGBA([24, 21, 18], [245, 239, 228], a); }
-  muted(a = 1) { return this.mixRGBA([84, 76, 66], [198, 190, 176], a); }
-  accent(a = 1) { return this.mixRGBA([196, 69, 38], [236, 104, 66], a); }
-  ochre(a = 1) { return this.mixRGBA([148, 102, 28], [238, 188, 88], a); }
-  sage(a = 1) { return this.mixRGBA([42, 102, 78], [108, 196, 158], a); }
-
+  /* ---------------- 主题切换与跨章转场 ---------------- */
   triggerThemeRipple(toInk, cx = this.W / 2, cy = this.H * 0.48) {
     this.ripple.active = true;
-    this.ripple.r = 12;
-    this.ripple.maxR = Math.hypot(this.W, this.H) * 1.05;
+    this.ripple.r = 10;
+    this.ripple.maxR = Math.hypot(this.W, this.H) * 1.06;
     this.ripple.cx = cx;
     this.ripple.cy = cy;
     this.ripple.toInk = toInk;
@@ -2082,21 +2111,6 @@ class HumanistStage {
     this.chIdx = idx;
     this.voiceTime = 0;
     this.morphT = 0;
-
-    // 赋予全部 220 颗粒子一记切向旋涡速度脉冲 → 产生真实图形解离与飞迁转场！
-    const cx = this.W / 2;
-    const cy = this.H * 0.46;
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      const dx = p.x - cx;
-      const dy = p.y - cy;
-      const dist = Math.hypot(dx, dy) + 12;
-      const push = 95 + (i % 7) * 26;
-      p.vx += (-dy / dist) * push + (dx / dist) * 42;
-      p.vy += (dx / dist) * push + (dy / dist) * 42;
-    }
-
-    // 重置本章手动覆盖态
     this.manual.ch01Rolls = 0;
     this.manual.ch01LastAutoStep = -1;
     this.manual.ch01Dice = [4, 3, 4, 3, 4];
@@ -2111,14 +2125,9 @@ class HumanistStage {
     this.manual.ch08RopeOn = null;
     this.manual.ch09Dawn = null;
     this.manual.ch10Stamped = false;
-    this.ch02StringPluck = 1.0;
-    this.ch08RopeVel = 4.5;
-    this.ch10NeedleVel = 3.2;
-
+    this.spring = [0, 0, 0, 0];
     this.syncThemeMode(0);
-    if (this.targetInkMix !== prevInk) {
-      this.triggerThemeRipple(this.targetInkMix);
-    }
+    if (this.targetInkMix !== prevInk) this.triggerThemeRipple(this.targetInkMix);
   }
 
   fastSettle(localSec) {
@@ -2126,14 +2135,11 @@ class HumanistStage {
     this.ripple.active = false;
     this.syncThemeMode(localSec);
     this.inkMix = this.targetInkMix;
-    // 预推进 40 步让所有 220 颗粒子稳稳落位到本章几何目标
-    for (let k = 0; k < 40; k++) {
-      this.stepSwarm(1 / 60, localSec);
-    }
   }
 
   syncThemeMode(t, cx, cy) {
-    const ch = CHAPTERS[this.chIdx];
+    const ch = (typeof CHAPTERS !== "undefined") ? CHAPTERS[this.chIdx] : null;
+    if (!ch) return;
     let wantInk = 0;
     if (ch.theme === "ink") wantInk = 1;
     else if (ch.theme === "dawn") {
@@ -2145,14 +2151,159 @@ class HumanistStage {
       this.triggerThemeRipple(wantInk, cx ?? this.W / 2, cy ?? this.H * 0.46);
     }
     const modeStr = wantInk > 0.5 ? "ink" : "paper";
-    if (this.shellEl.dataset.mode !== modeStr) {
-      this.shellEl.dataset.mode = modeStr;
+    if (this.shellEl.dataset.mode !== modeStr) this.shellEl.dataset.mode = modeStr;
+  }
+
+  /* ---------------- 基础绘图件 ---------------- */
+  rr(x, y, w, h, r = 6) {
+    const ctx = this.ctx;
+    const rr2 = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr2, y);
+    ctx.lineTo(x + w - rr2, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr2);
+    ctx.lineTo(x + w, y + h - rr2);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr2, y + h);
+    ctx.lineTo(x + rr2, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr2);
+    ctx.lineTo(x, y + rr2);
+    ctx.quadraticCurveTo(x, y, x + rr2, y);
+    ctx.closePath();
+  }
+
+  box(x, y, w, h, { r = 8, fill, stroke, lw = 1.2, dash } = {}) {
+    const ctx = this.ctx;
+    ctx.save();
+    this.rr(x, y, w, h, r);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  line(x1, y1, x2, y2, color, lw = 1.2, dash) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    if (dash) ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  arrow(x1, y1, x2, y2, color, lw = 1.6, head = 6) {
+    const ctx = this.ctx;
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(a - 0.42), y2 - head * Math.sin(a - 0.42));
+    ctx.lineTo(x2 - head * Math.cos(a + 0.42), y2 - head * Math.sin(a + 0.42));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  txt(s, x, y, o = {}) {
+    const ctx = this.ctx;
+    const size = o.size || 15;
+    ctx.save();
+    ctx.font = `${o.weight || 500} ${size}px ${o.serif === false ? '"PingFang SC", sans-serif' : '"Songti SC", "STSong", serif'}`;
+    ctx.textAlign = o.align || "center";
+    ctx.textBaseline = o.base || "middle";
+    ctx.fillStyle = o.color || this.ink(0.92);
+    if (o.alpha !== undefined) ctx.globalAlpha = this.clamp(o.alpha, 0, 1);
+    ctx.fillText(s, x, y);
+    ctx.restore();
+  }
+
+  // 阶段淡入的整体包装：alpha + 轻微上浮
+  stage(alpha, dy, fn) {
+    if (alpha <= 0.001) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = this.clamp(alpha, 0, 1);
+    ctx.translate(0, dy * (1 - alpha));
+    fn();
+    ctx.restore();
+  }
+
+  // 每屏脚下的一句话铭文
+  drawFoot(text, alpha = 1, color) {
+    if (alpha <= 0.01) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = this.clamp(alpha, 0, 1);
+    this.txt(text, this.W / 2, this.H - 14, { size: 14, color: color || this.muted(0.95), weight: 500, serif: false });
+    ctx.restore();
+  }
+
+  drawHintFoot(text) { this.drawFoot(text, 1); }
+
+  /* ---------------- 指针 ---------------- */
+  onPointerDown(x, y) { this.pointer.down = true; this.pointer.x = x; this.pointer.y = y; }
+  onPointerMove(x, y, dx, dy, mode) {
+    this.pointer.x = x; this.pointer.y = y;
+    if (mode === "vertical" && this.chIdx === 6) {
+      const cur = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(this.voiceTime);
+      this.manual.ch07Pow = this.clamp(cur - dy / 60, 0, 4);
+    }
+  }
+  onPointerUp() { this.pointer.down = false; }
+  onTap(x, y) {
+    const m = this.manual, t = this.voiceTime;
+    const near = (px, py, r = 60) => Math.hypot(x - px, y - py) <= r;
+    if (this.chIdx === 0) {
+      this.manual.ch01Rolls++;
+      this.rollBowlsOnce(this.manual.ch01Rolls + 2);
+    } else if (this.chIdx === 1) {
+      const cur = this.manual.ch02Ledger !== null ? this.manual.ch02Ledger : (t >= this.capStart(11));
+      this.manual.ch02Ledger = !cur;
+    } else if (this.chIdx === 2) {
+      this.manual.ch03Phase = ((this.manual.ch03Phase !== null ? this.manual.ch03Phase : this.autoCh03Phase(t)) + 1) % 3;
+    } else if (this.chIdx === 3) {
+      const cur = this.manual.ch04Era !== null ? this.manual.ch04Era : this.autoCh04Era(t);
+      this.manual.ch04Era = (cur + 1) % 3;
+    } else if (this.chIdx === 4) {
+      const cur = this.manual.ch05Form !== null ? this.manual.ch05Form : this.autoCh05Form(t);
+      this.manual.ch05Form = (cur + 1) % 4;
+    } else if (this.chIdx === 5) {
+      const cur = this.manual.ch06NewRule !== null ? this.manual.ch06NewRule : false;
+      this.manual.ch06NewRule = !cur;
+      if (this.sfx) { if (this.manual.ch06NewRule) this.sfx.crack(); else this.sfx.tap(280); }
+    } else if (this.chIdx === 6) {
+      const cur = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(t);
+      this.manual.ch07Pow = cur > 2.2 ? 0 : 4;
+      if (this.sfx) this.sfx.tap(380);
+    } else if (this.chIdx === 7) {
+      const cur = this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (t >= this.capStart(13));
+      this.manual.ch08RopeOn = !cur;
+      if (this.sfx) this.sfx.pluck(195);
+    } else if (this.chIdx === 8) {
+      const cur = this.manual.ch09Dawn !== null ? this.manual.ch09Dawn : (t >= this.capStart(8));
+      this.manual.ch09Dawn = !cur;
+      if (this.sfx) { if (this.manual.ch09Dawn) this.sfx.crack(); else this.sfx.tap(240); }
+      this.syncThemeMode(t, x, y);
+    } else if (this.chIdx === 9) {
+      this.manual.ch10MottoIdx = (this.manual.ch10MottoIdx + 1) % 3;
+      this.manual.ch10Stamped = true;
+      if (this.sfx) this.sfx.sealThud();
     }
   }
 
   rollBowlsOnce(seed) {
     const presets = [
-      { dice: [6, 1, 5, 2, 4], stacks: [0, 5, 2, 5, 0] },
+      { dice: [6, 1, 5, 2, 4], stacks: [0, 4, 6, 2, 0] },
       { dice: [2, 5, 1, 6, 3], stacks: [0, 3, 7, 4, 0] },
       { dice: [5, 2, 4, 1, 6], stacks: [0, 6, 5, 8, 0] },
       { dice: [6, 1, 6, 1, 5], stacks: [0, 9, 6, 10, 0] },
@@ -2164,1524 +2315,1123 @@ class HumanistStage {
     this.manual.ch01RollAnim = 1.0;
   }
 
-  onPointerDown(x, y) {
-    this.pointer.down = true;
-    this.pointer.x = x;
-    this.pointer.y = y;
+  /* ---------------- 各章自动档（也按配音节拍） ---------------- */
+  autoCh03Phase(t) {
+    if (t >= this.capStart(10)) return 2;
+    if (t >= this.capStart(8)) return 1;
+    return 0;
   }
-
-  onPointerMove(x, y, dx, dy, dragMode) {
-    this.pointer.x = x;
-    this.pointer.y = y;
-    this.pointer.vx = dx;
-    this.pointer.vy = dy;
-
-    if (dragMode === "vertical") {
-      // 第 7 章：上下连续拖动丝滑压测 1× → 10,000× 倍率
-      if (this.chIdx === 6) {
-        const cur = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(this.voiceTime);
-        this.manual.ch07Pow = this.clamp(cur - dy / 72, 0, 4);
-      } else if (this.chIdx === 1) {
-        // 第 2 章：竖拖拨动琴弦
-        this.ch02StringPluck = this.clamp(this.ch02StringPluck + Math.abs(dy) * 0.04, 0, 2.2);
-      } else if (this.chIdx === 7) {
-        // 第 8 章：竖拖直接拉动弹性放料绳
-        this.ch08RopeVel += dy * 0.35;
-      }
-    }
+  autoCh04Era(t) {
+    if (t >= this.capStart(11)) return 2;
+    if (t >= this.capStart(10)) return 1;
+    return 0;
   }
-
-  onPointerUp() {
-    this.pointer.down = false;
-  }
-
-  onTap(x, y) {
-    const t = this.voiceTime;
-    if (this.chIdx === 0) {
-      if (this.sfx) this.sfx.tap(330);
-      this.manual.ch01Rolls++;
-      this.rollBowlsOnce(this.manual.ch01Rolls + 2);
-    } else if (this.chIdx === 1) {
-      if (this.sfx) this.sfx.pluck(210);
-      const cur = this.manual.ch02Ledger !== null ? this.manual.ch02Ledger : (t >= 21.5);
-      this.manual.ch02Ledger = !cur;
-      this.ch02StringPluck = 1.8;
-    } else if (this.chIdx === 2) {
-      const autoP = t >= 29.8 ? 2 : (t >= 23.4 ? 1 : 0);
-      const cur = this.manual.ch03Phase !== null ? this.manual.ch03Phase : autoP;
-      const nxt = (cur + 1) % 3;
-      this.manual.ch03Phase = nxt;
-      if (this.sfx) nxt === 2 ? this.sfx.crack() : this.sfx.tap(360);
-    } else if (this.chIdx === 3) {
-      if (this.sfx) this.sfx.tap(350);
-      const autoE = t >= 30.2 ? 2 : (t >= 27.6 ? 1 : 0);
-      const cur = this.manual.ch04Era !== null ? this.manual.ch04Era : autoE;
-      this.manual.ch04Era = (cur + 1) % 3;
-    } else if (this.chIdx === 4) {
-      if (this.sfx) this.sfx.pluck(260);
-      const autoF = this.autoCh05Form(t);
-      const cur = this.manual.ch05Form !== null ? this.manual.ch05Form : autoF;
-      this.manual.ch05Form = (cur + 1) % 4;
-      // 给粒子一记轻脉冲放大变形瞬间
-      for (const p of this.swarm) { p.vx += (Math.random() - 0.5) * 90; p.vy += (Math.random() - 0.5) * 90; }
-    } else if (this.chIdx === 5) {
-      const cur = this.manual.ch06NewRule !== null ? this.manual.ch06NewRule : false;
-      this.manual.ch06NewRule = !cur;
-      if (this.sfx) this.manual.ch06NewRule ? this.sfx.crack() : this.sfx.tap(280);
-    } else if (this.chIdx === 6) {
-      if (this.sfx) this.sfx.tap(380);
-      const cur = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(t);
-      this.manual.ch07Pow = cur > 2.2 ? 0 : 4;
-    } else if (this.chIdx === 7) {
-      if (this.sfx) this.sfx.pluck(195);
-      const cur = this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (t >= 29.0);
-      this.manual.ch08RopeOn = !cur;
-      this.ch08RopeVel = this.manual.ch08RopeOn ? -18 : 14;
-    } else if (this.chIdx === 8) {
-      const cur = this.manual.ch09Dawn !== null ? this.manual.ch09Dawn : (t >= 24.7);
-      this.manual.ch09Dawn = !cur;
-      if (this.sfx) this.manual.ch09Dawn ? this.sfx.crack() : this.sfx.tap(240);
-      this.syncThemeMode(t, x, y);
-    } else if (this.chIdx === 9) {
-      this.manual.ch10MottoIdx = (this.manual.ch10MottoIdx + 1) % 3;
-      this.manual.ch10Stamped = true;
-      this.ch10NeedleVel += (Math.random() > 0.5 ? 1 : -1) * 7.5;
-      if (this.sfx) this.sfx.sealThud();
-    }
-  }
-
   autoCh05Form(t) {
-    if (t >= 31.0) return 3; // 大脑星云
-    if (t >= 20.5) return 2; // 代码看板矩阵
-    if (t >= 7.6) return 1;  // 市场潮汐波纹
-    return 0;                // 工厂精密齿轮
+    if (t >= this.capStart(10)) return 3;
+    if (t >= this.capStart(7)) return 2;
+    if (t >= this.capStart(3)) return 1;
+    return 0;
   }
-
   autoCh07Pow(t) {
-    if (t < 12.0) return 0;
-    return 4 * this.ease((t - 12.0) / 4.2);
+    if (t < this.capStart(5)) return 0;
+    return 4 * this.ease((t - this.capStart(5)) / 3.6);
   }
 
-  /* ================= 220 粒子连续物理驱动（负责各章目标形态 + 跨章弹簧飞迁） ================= */
-  stepSwarm(dt, t) {
-    const W = this.W, H = this.H;
-    const cx = W / 2;
-    const cy = H * 0.45;
-    const ch = this.chIdx;
-
-    // 弹簧强度：跨章刚进来时稍柔和让旋涡可见，随后迅速精准锁位
-    const kSpring = this.lerp(18, 42, this.easeOutCubic(this.morphT));
-    const damp = Math.pow(0.06, dt);
-
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      let tx = cx, ty = cy;
-
-      if (ch === 0) {
-        // 第1章：粒子在五只碗中按当前堆积量落成真实山丘堆叠
-        const padX = W * 0.11;
-        const stepX = (W - padX * 2) / 4;
-        const bowlY = H * 0.62;
-        const stacks = this.manual.ch01Stacks;
-        const totalSt = Math.max(1, stacks[1] + stacks[2] + stacks[3]);
-        if (i < 160 && totalSt > 1) {
-          // 绝大多数粒子聚在中间三只堵死的碗里成山丘
-          const bucket = i % 3;
-          const bIdx = bucket + 1;
-          const bx = padX + bIdx * stepX;
-          const pileH = stacks[bIdx] * 10.5;
-          const localIdx = Math.floor(i / 3);
-          const layer = Math.floor(Math.sqrt(localIdx * 1.4));
-          const spread = Math.max(4, 24 - layer * 2.2);
-          const ox = Math.sin(i * 1.7 + this.freeTime * 0.9) * spread;
-          const oy = -Math.min(pileH, layer * 6.5) - 6;
-          tx = bx + ox;
-          ty = bowlY + oy;
-        } else {
-          // 少量流动粒子在 5 只碗上方成抛物线跃动
-          const prog = (p.u * 4 + this.freeTime * 0.55) % 4;
-          const seg = Math.floor(prog);
-          const frac = prog - seg;
-          tx = padX + (seg + frac) * stepX;
-          ty = bowlY - 26 - Math.sin(frac * Math.PI) * 34;
-        }
-      } else if (ch === 1) {
-        // 第2章：粒子沿 28 条流线穿越中央朱砂鼓门（旧账本下鼓前剧烈淤塞）
-        const ledger = this.manual.ch02Ledger !== null ? this.manual.ch02Ledger : (t >= 21.5);
-        const drumX = W * 0.58;
-        const prog = (p.u + this.freeTime * (ledger ? 0.36 : 0.22)) % 1;
-        if (ledger && prog > 0.28 && prog < 0.56) {
-          // 鼓前爆红挤压乱抖
-          tx = drumX - 24 - ((i * 13) % 72) + Math.sin(this.freeTime * 11 + i) * 5;
-          ty = cy + p.v * 155 + Math.cos(this.freeTime * 9 + i) * 6;
-        } else {
-          tx = this.lerp(W * 0.06, W * 0.94, prog);
-          const pinch = Math.exp(-Math.pow((tx - drumX) / 56, 2));
-          const spread = this.lerp(ledger ? 92 : 44, 15, pinch);
-          ty = cy + p.v * spread * 2 + Math.sin(prog * 9 - this.freeTime * 4 + i * 0.3) * (ledger ? 7 : 3);
-        }
-      } else if (ch === 2) {
-        // 第3章：两难冲撞弧线 → 楔子崩碎后合流成丝滑双环
-        const phase = this.manual.ch03Phase !== null ? this.manual.ch03Phase : (t >= 29.8 ? 2 : (t >= 23.4 ? 1 : 0));
-        if (phase < 2) {
-          const side = i % 2 === 0 ? -1 : 1;
-          const ang = (p.u * Math.PI * 1.4 + this.freeTime * 1.4 * side);
-          const rad = 52 + (i % 5) * 9;
-          tx = cx + side * 62 + Math.cos(ang) * rad * 0.85;
-          ty = cy - 10 + Math.sin(ang) * rad * 0.58;
-        } else {
-          // 丝滑动态补货莫比乌斯双环
-          const a = p.u * Math.PI * 2 + this.freeTime * 0.85;
-          const rx = Math.min(126, W * 0.34);
-          const ry = 66;
-          tx = cx + Math.sin(a) * rx;
-          ty = cy - 8 + Math.sin(a * 2) * ry * 0.65;
-        }
-      } else if (ch === 3) {
-        // 第4章：围绕当前聚焦的三代器物形成流动微尘
-        const era = this.manual.ch04Era !== null ? this.manual.ch04Era : (t >= 30.2 ? 2 : (t >= 27.6 ? 1 : 0));
-        if (era === 0) {
-          // 福特方格围栏阵
-          const cols = 15, rows = 8;
-          const cell = Math.min(14, W * 0.036);
-          const c = i % cols;
-          const r = Math.floor(i / cols) % rows;
-          tx = cx + (c - (cols - 1) / 2) * cell;
-          ty = cy - 12 + (r - (rows - 1) / 2) * cell;
-        } else if (era === 1) {
-          // 大野耐一环形看板流
-          const a = p.u * Math.PI * 2 + this.freeTime * 0.65;
-          const rad = 74 + (i % 4) * 7;
-          tx = cx + Math.cos(a) * rad;
-          ty = cy - 12 + Math.sin(a) * rad * 0.66;
-        } else {
-          // 高德拉特沙漏时间缓冲流
-          const prog = (p.u + this.freeTime * 0.28) % 1;
-          const ySpan = 148;
-          ty = cy - 12 + (prog - 0.5) * ySpan;
-          const neck = Math.abs(prog - 0.5) * 2; // 0 at waist, 1 at ends
-          const hw = 10 + neck * 78;
-          tx = cx + p.v * 2 * hw;
-        }
-      } else if (ch === 4) {
-        // 第5章：同一枚 220 粒子雕塑四重形态蜕变（齿轮 → 市场波纹 → 代码看板 → 大脑星云）
-        const form = this.manual.ch05Form !== null ? this.manual.ch05Form : this.autoCh05Form(t);
-        if (form === 0) {
-          // 12 齿精密钢铁齿轮
-          const a = p.u * Math.PI * 2 + this.freeTime * 0.38;
-          const tooth = Math.sin(a * 12) > 0 ? 15 : 0;
-          const rad = (i % 3 === 0 ? 44 : 84 + tooth);
-          tx = cx + Math.cos(a) * rad;
-          ty = cy - 10 + Math.sin(a) * rad;
-        } else if (form === 1) {
-          // 市场需求潮汐波纹 + 20% 保护性余量呼吸环
-          const ring = i % 5;
-          const a = p.u * Math.PI * 2 * 3 + this.freeTime * (0.35 - ring * 0.04);
-          const rad = 30 + ring * 21 + Math.sin(a * 3 + this.freeTime * 2) * 7;
-          tx = cx + Math.cos(a) * rad * 1.15;
-          ty = cy - 10 + Math.sin(a) * rad * 0.78;
-        } else if (form === 2) {
-          // 软件看板三泳道高速流
-          const lane = i % 3;
-          const lx = cx + (lane - 1) * Math.min(88, W * 0.24);
-          const prog = (p.u * 3 + this.freeTime * (0.28 + lane * 0.08)) % 1;
-          tx = lx + ((i * 11) % 36 - 18);
-          ty = cy - 92 + prog * 176;
-        } else {
-          // 大脑神经星云（三维投影自转）
-          const phi = Math.acos(1 - 2 * ((i + 0.5) / this.N));
-          const theta = Math.PI * (1 + Math.sqrt(5)) * i + this.freeTime * 0.42;
-          const rad = 88 + Math.sin(i * 0.4 + this.freeTime * 1.5) * 14;
-          const x3 = rad * Math.sin(phi) * Math.cos(theta);
-          const y3 = rad * Math.cos(phi) * 0.82;
-          tx = cx + x3;
-          ty = cy - 10 + y3;
-        }
-      } else if (ch === 5) {
-        // 第6章：AI 引擎喷涌 220 颗粒子轰击旧闸（炸碎赤红尘暴 vs 翡翠激光束）
-        const newRule = this.manual.ch06NewRule !== null ? this.manual.ch06NewRule : false;
-        const xAI = W * 0.15;
-        const xGate = W * 0.48;
-        const xEnd = W * 0.92;
-        const prog = (p.u + this.freeTime * 0.48) % 1;
-        tx = this.lerp(xAI + 24, xEnd, prog);
-        if (tx < xGate) {
-          ty = cy - 10 + p.v * 34;
-        } else if (!newRule) {
-          const spread = (tx - xGate) / Math.max(20, xEnd - xGate);
-          ty = cy - 10 + p.v * (38 + spread * 220) + Math.sin(this.freeTime * 7 + i) * 10;
-        } else {
-          ty = cy - 10 + p.v * 11;
-        }
-      } else if (ch === 6) {
-        // 第7章：上下双窄口夹击中的 10,000× 膨胀腹腔与朱砂赤潮
-        const pow = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(t);
-        const ratio = pow / 4;
-        const topY = H * 0.16;
-        const bellyY = H * 0.42;
-        const neckY = H * 0.65;
-        const botY = H * 0.80;
-        const bellyHalfW = this.lerp(34, W * 0.42, ratio);
-        const prog = (p.u + this.freeTime * (0.24 + ratio * 0.32)) % 1;
-        if (prog < 0.12) {
-          // 上游 1× 提真问题窄口进入
-          tx = cx + p.v * 20;
-          ty = this.lerp(topY, topY + 34, prog / 0.12);
-        } else if (prog < 0.88) {
-          // 中部狂暴腹腔与下游窄口前淤积
-          const f = (prog - 0.12) / 0.76;
-          const bulge = Math.sin(f * Math.PI);
-          const hw = this.lerp(18, bellyHalfW, bulge);
-          tx = cx + p.v * 2 * hw + Math.sin(this.freeTime * 9 + i) * (ratio * 5);
-          ty = this.lerp(topY + 34, neckY - 4, f);
-        } else {
-          // 只有极少数通过 1× 活人窄口滴落
-          if (p.kind === 2) {
-            const f = (prog - 0.88) / 0.12;
-            tx = cx + p.v * 14;
-            ty = this.lerp(neckY + 8, botY, f);
-          } else {
-            // 其余在窄口前高压淤积
-            tx = cx + p.v * 2 * this.lerp(22, bellyHalfW * 0.72, ratio);
-            ty = neckY - 8 - ((i * 7) % Math.max(8, Math.round(10 + ratio * 68)));
-          }
-        }
-      } else if (ch === 7) {
-        // 第8章：220 颗算力光雨砸向全屏弹性朱砂放料弦（90% 反弹截留，10% 真金缓落）
-        const ropeOn = this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (t >= 29.0);
-        const ropeY = H * 0.49 + this.ch08RopeSag;
-        const prog = (p.u + this.freeTime * 0.38) % 1;
-        tx = W * 0.08 + ((i * 73) % 100) / 100 * W * 0.84;
-        if (!ropeOn || p.kind === 2) {
-          ty = this.lerp(H * 0.08, H * 0.82, prog);
-        } else {
-          // 90% 废噪撞上弹性放料弦被反弹悬浮在上方
-          const fall = Math.abs(Math.sin(prog * Math.PI * 2 + i * 0.2));
-          ty = ropeY - 12 - fall * (H * 0.34);
-        }
-      } else if (ch === 8) {
-        // 第9章：深墨压抑尘埃 → 破晓后凝成三颗折射多面原石的暖金星环
-        const broken = this.manual.ch09Dawn !== null ? this.manual.ch09Dawn : (t >= 24.7);
-        if (!broken) {
-          tx = cx + (p.u - 0.5) * W * 0.84;
-          ty = H * 0.68 + Math.sin(this.freeTime * 3 + i) * 14 + p.v * 26;
-        } else {
-          const gIdx = i % 3;
-          const gap = Math.min(110, W * 0.29);
-          const gx = cx + (gIdx - 1) * gap;
-          const gy = H * 0.42 + Math.sin(this.freeTime * 2 + gIdx * 1.4) * 5;
-          const a = (i / 3) * 0.6 + this.freeTime * 0.7;
-          const rad = 28 + (i % 5) * 4.5;
-          tx = gx + Math.cos(a) * rad;
-          ty = gy + Math.sin(a) * rad;
-        }
-      } else {
-        // 第10章：静谧外轨星尘环绕罗盘永不侵扰中心
-        const compY = H * 0.34;
-        const rad = Math.min(118, W * 0.31) + (i % 5) * 9;
-        const a = p.u * Math.PI * 2 + this.freeTime * (0.14 + (i % 3) * 0.04);
-        tx = cx + Math.cos(a) * rad;
-        ty = compY + Math.sin(a) * rad;
-      }
-
-      p.tx = tx;
-      p.ty = ty;
-
-      // 弹簧阻尼积分（跨章切入有丝滑飞迁，稳态紧跟目标）
-      p.vx = (p.vx + (p.tx - p.x) * kSpring * dt) * damp;
-      p.vy = (p.vy + (p.ty - p.y) * kSpring * dt) * damp;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-    }
-  }
-
-  /* ================= 极简绘制原语 ================= */
-  roundRectPath(x, y, w, h, r) {
-    const ctx = this.ctx;
-    const rad = Math.min(r, w / 2, h / 2);
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
-
-  drawHintFoot(text) {
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.font = `500 11.5px "PingFang SC", sans-serif`;
-    ctx.fillStyle = this.muted(0.94);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(text, this.W / 2, this.H - 10);
-    ctx.restore();
-  }
-
-  /* 文字净区底罩（保证任何粒子与线条绝不穿透核心铭文） */
-  drawClearPlate(cx, cy, w, h, r = 10, alpha = 0.94) {
-    const ctx = this.ctx;
-    ctx.save();
-    this.roundRectPath(cx - w / 2, cy - h / 2, w, h, r);
-    ctx.fillStyle = this.mixRGBA([245, 239, 228], [21, 19, 17], alpha);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  drawDie(cx, cy, size, val, highlight) {
-    const ctx = this.ctx;
-    const x = cx - size / 2;
-    const y = cy - size / 2;
-    ctx.save();
-    this.roundRectPath(x, y, size, size, 6);
-    ctx.fillStyle = highlight ? "rgba(196, 69, 38, 0.14)" : "#fbf7f0";
-    ctx.fill();
-    ctx.lineWidth = highlight ? 1.6 : 1.1;
-    ctx.strokeStyle = highlight ? this.accent(0.92) : this.ink(0.32);
-    ctx.stroke();
-
-    const p = size * 0.25;
-    const map = {
-      1: [[0, 0]],
-      2: [[-p, -p], [p, p]],
-      3: [[-p, -p], [0, 0], [p, p]],
-      4: [[-p, -p], [p, -p], [-p, p], [p, p]],
-      5: [[-p, -p], [p, -p], [0, 0], [-p, p], [p, p]],
-      6: [[-p, -p], [p, -p], [-p, 0], [p, 0], [-p, p], [p, p]]
-    };
-    ctx.fillStyle = (val === 1 || highlight) ? this.accent(0.96) : this.ink(0.86);
-    for (const [dx, dy] of (map[val] || map[3])) {
-      ctx.beginPath();
-      ctx.arc(cx + dx, cy + dy, size * 0.088, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  /* ================= 第 1 章：五只手工陶碗 + 物理堆爆半成品 ================= */
+  /* ============================================================
+     第 1 章｜满负荷的陷阱：五只碗，一颗骰子，一堆半成品
+     ============================================================ */
   drawCh01(t) {
-    const ctx = this.ctx;
     const W = this.W, H = this.H;
-    const autoStep = t < 11.5 ? 0 : Math.min(4, Math.floor((t - 11.5) / 5.2) + 1);
-    if (this.manual.ch01Rolls === 0 && autoStep !== this.manual.ch01LastAutoStep) {
-      this.manual.ch01LastAutoStep = autoStep;
-      if (autoStep === 0) {
-        this.manual.ch01Dice = [4, 3, 4, 3, 4];
-        this.manual.ch01Stacks = [0, 0, 0, 0, 0];
-      } else {
-        this.rollBowlsOnce(autoStep - 1);
-      }
-    }
-
+    const b = this.beatAt(t);
+    const baseY = H * 0.615;
     const padX = W * 0.11;
     const stepX = (W - padX * 2) / 4;
-    const diceY = H * 0.26;
-    const bowlY = H * 0.64;
+    const bowlR = Math.min(W * 0.072, H * 0.075);
+
+    // 自动摇骰：第 7 / 9 / 10 句各推一轮
+    const autoStep = this.clamp(Math.floor((b - 6) / 1.5) + (b >= 6 ? 0 : 0), 0, 3);
+    if (this.manual.ch01Rolls === 0 && autoStep !== this.manual.ch01LastAutoStep) {
+      this.manual.ch01LastAutoStep = autoStep;
+      if (autoStep > 0) this.rollBowlsOnce(autoStep + 1);
+      if (autoStep === 0) { this.manual.ch01Dice = [4, 3, 4, 3, 4]; this.manual.ch01Stacks = [0, 0, 0, 0, 0]; }
+    }
     const stacks = this.manual.ch01Stacks;
-    const wipTotal = stacks[1] + stacks[2] + stacks[3];
-    const jammed = wipTotal > 0;
+    const dice = this.manual.ch01Dice;
+    const wip = stacks.reduce((a, v) => a + v, 0);
 
-    ctx.save();
-    // 顶部唯一雕塑级大数字指标（极简无废框）
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 ${Math.min(34, W * 0.088)}px "Songti SC", serif`;
-    ctx.fillStyle = jammed ? this.accent(0.96) : this.ink(0.86);
-    ctx.fillText(jammed ? `中间积压 ${wipTotal} 件` : "均值 3.5 件 / 轮", W / 2, H * 0.11);
-
-    // 柔和连接弧线
-    ctx.beginPath();
-    ctx.moveTo(padX, bowlY + 8);
-    ctx.lineTo(W - padX, bowlY + 8);
-    ctx.strokeStyle = this.ink(0.12);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // 画 220 颗活陶珠粒子（在碗里堆积成山或跃动）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 1.15, 0, Math.PI * 2);
-      ctx.fillStyle = (jammed && i < 160) ? this.accent(0.58 + (i % 3) * 0.12) : this.ochre(0.68);
-      ctx.fill();
-    }
-
-    // 五只极简弧形手工陶碗 + 上方骰子
-    const bowlW = Math.min(54, stepX * 0.72);
-    for (let i = 0; i < 5; i++) {
-      const bx = padX + i * stepX;
-      const bounce = this.manual.ch01RollAnim * Math.sin(this.freeTime * 26 + i) * 5;
-      const isStuck = stacks[i] >= 5;
-      this.drawDie(bx, diceY + bounce, 30, this.manual.ch01Dice[i], isStuck);
-
-      // 手工弧形碗身
-      ctx.beginPath();
-      ctx.moveTo(bx - bowlW / 2, bowlY - 2);
-      ctx.quadraticCurveTo(bx, bowlY + 26, bx + bowlW / 2, bowlY - 2);
-      ctx.lineWidth = isStuck ? 2.4 : 1.7;
-      ctx.strokeStyle = isStuck ? this.accent(0.95) : this.ink(0.76);
-      ctx.stroke();
-
-      // 碗底极简序码
-      ctx.font = `600 12px "Songti SC", serif`;
-      ctx.fillStyle = isStuck ? this.accent(0.96) : this.muted(0.88);
-      ctx.fillText(i === 0 ? "源" : (i === 4 ? "终" : `碗${i + 1}`), bx, bowlY + 30);
-    }
-
-    // 底部一句铁律刀刻铭文（仅在讲到 33s 后浮现，绝不堆字）
-    if (t >= 31.0 || this.manual.ch01Rolls >= 2) {
-      ctx.font = `700 16px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.92);
-      ctx.fillText("平衡流动，不要平衡产能", W / 2, H * 0.83);
-    }
-    ctx.restore();
-
-    this.drawHintFoot("轻触画布 · 连续摇骰看半成品堆爆");
-  }
-
-  /* ================= 第 2 章：28 根阻尼物理流体丝线 + 朱砂鼓门 + 时间红绳 ================= */
-  drawCh02(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cy = H * 0.46;
-    const drumX = W * 0.58;
-    const ledger = this.manual.ch02Ledger !== null ? this.manual.ch02Ledger : (t >= 21.5);
-    const ropeActive = !ledger && t >= 10.5;
-
-    ctx.save();
-    // 28 根真实物理弦穿过中央鼓门
-    const lines = 28;
-    const leftX = W * 0.06;
-    const rightX = W * 0.94;
-    for (let i = 0; i < lines; i++) {
-      const norm = (i / (lines - 1)) * 2 - 1; // -1..1
-      const isCore = i === 13 || i === 14;
-      ctx.beginPath();
-      const segs = 36;
-      for (let s = 0; s <= segs; s++) {
-        const u = s / segs;
-        const x = this.lerp(leftX, rightX, u);
-        const pinch = Math.exp(-Math.pow((x - drumX) / 58, 2));
-        let amp = this.lerp(ledger ? 105 : 46, 13, pinch);
-        let wave = Math.sin(u * 10 - this.freeTime * (ledger ? 7.5 : 3.2) + i * 0.35) * (ledger ? 5.5 : 2.2);
-        // 鼓前旧账本硬催造成的狂躁锯齿挤压
-        if (ledger && x > W * 0.24 && x < drumX - 18) {
-          wave += Math.sin(x * 0.28 + this.freeTime * 14 + i) * 7.5 * (1 - Math.abs(norm) * 0.4);
-        }
-        // 指尖拨弦阻尼扰动
-        wave += Math.sin(u * Math.PI * 2 + i) * this.ch02StringPluck * 9;
-        const y = cy + norm * amp + wave;
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.lineWidth = isCore ? 1.8 : 0.85;
-      if (ledger) {
-        ctx.strokeStyle = isCore ? this.accent(0.95) : this.accent(0.24 + (1 - Math.abs(norm)) * 0.22);
-      } else {
-        ctx.strokeStyle = isCore ? this.accent(0.92) : this.ink(0.14 + (1 - Math.abs(norm)) * 0.16);
-      }
-      ctx.stroke();
-    }
-
-    // 220 颗流动粒子（穿鼓或淤塞）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = ledger ? this.accent(0.65) : (p.kind === 2 ? this.accent(0.92) : this.ink(0.36));
-      ctx.fill();
-    }
-
-    // 鼓声扩散涟漪（按稳定节拍脉动）
-    const beat = (this.freeTime * 1.15) % 1;
-    ctx.beginPath();
-    ctx.arc(drumX, cy, 26 + beat * 52, 0, Math.PI * 2);
-    ctx.strokeStyle = this.accent((1 - beat) * 0.45);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // 中央朱砂鼓门（33px 宣纸外光环彻底隔开 28 根弦线，零穿字）
-    ctx.beginPath();
-    ctx.arc(drumX, cy, 34, 0, Math.PI * 2);
-    ctx.fillStyle = "#f5efe4";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(drumX, cy, 27, 0, Math.PI * 2);
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = this.accent(0.96);
-    ctx.stroke();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 18px "Songti SC", serif`;
-    ctx.fillStyle = this.accent(0.98);
-    ctx.fillText("鼓", drumX, cy + 1);
-
-    // 上方朱砂时间绳（按窄口提前一个时间缓冲投料）
-    if (ropeActive) {
-      const ropeY = cy - 82;
-      ctx.beginPath();
-      ctx.moveTo(W * 0.12, cy - 38);
-      ctx.quadraticCurveTo(W * 0.35, ropeY - 12, drumX, cy - 28);
-      ctx.strokeStyle = this.accent(0.9);
-      ctx.lineWidth = 1.8;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.font = `600 12.5px "Songti SC", serif`;
-      ctx.fillStyle = this.accent(0.95);
-      ctx.fillText("提前一个时间缓冲放料", W * 0.35, ropeY - 18);
-    }
-
-    // 切换为「旧账本铁尺」硬压
-    if (ledger) {
-      const barY = H * 0.18;
-      ctx.beginPath();
-      ctx.moveTo(W * 0.12, barY);
-      ctx.lineTo(W * 0.88, barY);
-      ctx.strokeStyle = this.ink(0.86);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      for (let k = 0; k <= 12; k++) {
-        const kx = this.lerp(W * 0.14, W * 0.86, k / 12);
+    // ① 五只碗（第 3 句「摆过五只碗」）
+    const a3 = this.rv(3, t, b);
+    this.stage(a3, 10, () => {
+      for (let i = 0; i < 5; i++) {
+        const x = padX + i * stepX;
+        const ctx = this.ctx;
+        ctx.save();
         ctx.beginPath();
-        ctx.moveTo(kx, barY);
-        ctx.lineTo(kx, barY + (k % 3 === 0 ? 11 : 6));
-        ctx.strokeStyle = this.ink(0.6);
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-      ctx.font = `700 14px "Songti SC", serif`;
-      ctx.fillStyle = this.accent(0.96);
-      ctx.fillText("旧尺子按开动率考核 · 谁闲谁挨罚", W / 2, barY - 16);
-    }
-
-    // 底部一句刀刻铭文（与底栏操作提示拉开清晰层级与呼吸感）
-    ctx.font = `700 16.5px "Songti SC", serif`;
-    ctx.fillStyle = ledger ? this.accent(0.96) : this.ink(0.92);
-    ctx.fillText(ledger ? "真卡点不在铁疙瘩上，在尺子上" : "全线听窄口鼓点 · 非瓶颈主动留余量", W / 2, H * 0.80);
-    ctx.restore();
-
-    this.drawHintFoot("轻触或竖拖 · 切换「时间红绳」与「旧账本铁尺」");
-  }
-
-  /* ================= 第 3 章：张力悬臂梁 + 撬飞假前提楔子 + 莫比乌斯动态双环 ================= */
-  drawCh03(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cx = W / 2, cy = H * 0.45;
-    const phase = this.manual.ch03Phase !== null ? this.manual.ch03Phase : (t >= 29.8 ? 2 : (t >= 23.4 ? 1 : 0));
-
-    ctx.save();
-    // 220 颗张力粒子（未解时对撞红黄，解开后汇成青碧动态双环）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 1.05, 0, Math.PI * 2);
-      if (phase < 2) {
-        ctx.fillStyle = i % 2 === 0 ? this.accent(0.55) : this.ochre(0.55);
-      } else {
-        ctx.fillStyle = this.sage(0.75);
-      }
-      ctx.fill();
-    }
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    if (phase < 2) {
-      // 剧烈弯曲震颤的悬臂梁
-      const vib = Math.sin(this.freeTime * 22) * (phase === 1 ? 3.5 : 1.8);
-      const lx = W * 0.16, rx = W * 0.84;
-      ctx.beginPath();
-      ctx.moveTo(lx, cy - 16 + vib);
-      ctx.quadraticCurveTo(cx, cy - 52 - vib, rx, cy - 16 + vib);
-      ctx.strokeStyle = this.ink(0.85);
-      ctx.lineWidth = 2.6;
-      ctx.stroke();
-
-      // 左右两端两难铭文（铺净区宣纸底罩，彻底杜绝粒子糊字）
-      this.drawClearPlate(lx + 16, cy - 42, 86, 52, 12, 0.94);
-      ctx.font = `700 17px "Songti SC", serif`;
-      ctx.fillStyle = this.accent(0.96);
-      ctx.fillText("多备货", lx + 16, cy - 50);
-      ctx.font = `500 11.5px "PingFang SC", sans-serif`;
-      ctx.fillStyle = this.muted(0.94);
-      ctx.fillText("压死现金", lx + 16, cy - 30);
-
-      this.drawClearPlate(rx - 16, cy - 42, 86, 52, 12, 0.94);
-      ctx.font = `700 17px "Songti SC", serif`;
-      ctx.fillStyle = this.ochre(0.96);
-      ctx.fillText("少备货", rx - 16, cy - 50);
-      ctx.font = `500 11.5px "PingFang SC", sans-serif`;
-      ctx.fillStyle = this.muted(0.94);
-      ctx.fillText("断货失客", rx - 16, cy - 30);
-
-      // 下方暗影「假前提楔子」
-      const wy = cy + 48;
-      const crackGap = phase === 1 ? 10 : 0;
-      ctx.save();
-      ctx.translate(cx, wy);
-      ctx.beginPath();
-      ctx.moveTo(-crackGap, -28);
-      ctx.lineTo(-78 - crackGap, 26);
-      ctx.lineTo(-crackGap, 26);
-      ctx.closePath();
-      ctx.fillStyle = phase === 1 ? "rgba(196,69,38,0.16)" : "rgba(24,21,18,0.08)";
-      ctx.fill();
-      ctx.strokeStyle = phase === 1 ? this.accent(0.95) : this.ink(0.45);
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(crackGap, -28);
-      ctx.lineTo(78 + crackGap, 26);
-      ctx.lineTo(crackGap, 26);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.font = `600 13.5px "Songti SC", serif`;
-      ctx.fillStyle = phase === 1 ? this.accent(0.98) : this.ink(0.86);
-      ctx.fillText(phase === 1 ? "掀开假前提：补货太慢只能靠猜囤货" : "冲突底下藏着一条假前提", cx, wy + 46);
-    } else {
-      // 假前提已抽走：极简青碧莫比乌斯轨 + 晚年《选择》铭文
-      const rx = Math.min(126, W * 0.34);
-      const ry = 66;
-      ctx.beginPath();
-      for (let s = 0; s <= 120; s++) {
-        const a = (s / 120) * Math.PI * 2;
-        const x = cx + Math.sin(a) * rx;
-        const y = cy - 8 + Math.sin(a * 2) * ry * 0.65;
-        if (s === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = this.sage(0.65);
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // 中心文字加宣纸净区胶囊，彻底消除绿线穿字
-      this.drawClearPlate(cx, cy - 8, 184, 38, 19, 0.96);
-      ctx.font = `700 17px "Songti SC", serif`;
-      ctx.fillStyle = this.sage(0.98);
-      ctx.fillText("小批高频 · 动态补货", cx, cy - 8);
-
-      ctx.font = `700 16px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.92);
-      ctx.fillText("永远别说「我知道了」", cx, H * 0.82);
-    }
-    ctx.restore();
-
-    this.drawHintFoot("轻触画布 · 撬开并抽掉冲突底下的假前提");
-  }
-
-  /* ================= 第 4 章：百年流动三代器物雕塑 + 日立工具朱砂斜峰 ×5 ================= */
-  drawCh04(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cx = W / 2, cy = H * 0.43;
-    const era = this.manual.ch04Era !== null ? this.manual.ch04Era : (t >= 30.2 ? 2 : (t >= 27.6 ? 1 : 0));
-    const showHitachi = t >= 33.0 && this.manual.ch04Era === null;
-
-    ctx.save();
-    // 220 颗活粒子构成当前一代防过产器物的流动实体
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 1.1, 0, Math.PI * 2);
-      ctx.fillStyle = era === 2 ? this.accent(0.68) : (era === 1 ? this.sage(0.66) : this.ochre(0.66));
-      ctx.fill();
-    }
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // 绘制中央雕塑级器物轮廓（无死板方框堆积）
-    if (era === 0) {
-      // 福特：物理空地围栏
-      const bw = Math.min(230, W * 0.62), bh = 132;
-      ctx.strokeStyle = this.ochre(0.75);
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(cx - bw / 2, cy - bh / 2 - 10, bw, bh);
-      ctx.font = `700 20px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.94);
-      ctx.fillText("1913 福特 · 空间限产", cx, H * 0.14);
-      ctx.font = `500 13px "PingFang SC", sans-serif`;
-      ctx.fillStyle = this.ochre(0.95);
-      ctx.fillText("空地摆满，立刻停机", cx, cy + bh / 2 + 16);
-    } else if (era === 1) {
-      // 大野耐一：环形看板三令牌
-      ctx.beginPath();
-      ctx.ellipse(cx, cy - 10, 86, 56, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = this.sage(0.65);
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      for (let k = 0; k < 3; k++) {
-        const a = (k / 3) * Math.PI * 2 + this.freeTime * 0.65;
-        const kx = cx + Math.cos(a) * 86;
-        const ky = cy - 10 + Math.sin(a) * 56;
-        this.roundRectPath(kx - 14, ky - 10, 28, 20, 4);
-        ctx.fillStyle = "#f5efe4";
-        ctx.fill();
-        ctx.strokeStyle = this.sage(0.95);
+        ctx.moveTo(x - bowlR, baseY - bowlR * 0.55);
+        ctx.quadraticCurveTo(x, baseY + bowlR * 1.25, x + bowlR, baseY - bowlR * 0.55);
+        ctx.strokeStyle = this.ink(0.55);
         ctx.lineWidth = 1.6;
         ctx.stroke();
-        ctx.font = `700 10.5px "Songti SC", serif`;
-        ctx.fillStyle = this.sage(0.98);
-        ctx.fillText("牌", kx, ky + 0.5);
+        this.line(x - bowlR * 0.72, baseY - bowlR * 0.55, x + bowlR * 0.72, baseY - bowlR * 0.55, this.ink(0.32), 1.1);
+        ctx.restore();
+        this.txt(`工序${i + 1}`, x, baseY + bowlR * 1.75, { size: 14, color: this.muted(0.95), serif: false });
       }
-      ctx.font = `700 20px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.94);
-      ctx.fillText("1950s 大野耐一 · 库存看板", cx, H * 0.14);
-      ctx.font = `500 13px "PingFang SC", sans-serif`;
-      ctx.fillStyle = this.sage(0.95);
-      ctx.fillText("无卡不生产", cx, cy + 72);
-    } else {
-      // 高德拉特：双锥时间缓冲沙漏 + 日立工具朱砂斜峰 ×5
-      ctx.beginPath();
-      ctx.moveTo(cx - 86, cy - 84);
-      ctx.lineTo(cx + 86, cy - 84);
-      ctx.lineTo(cx + 12, cy - 10);
-      ctx.lineTo(cx + 86, cy + 64);
-      ctx.lineTo(cx - 86, cy + 64);
-      ctx.lineTo(cx - 12, cy - 10);
-      ctx.closePath();
-      ctx.strokeStyle = this.accent(0.75);
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+    });
 
-      ctx.font = `700 20px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.94);
-      ctx.fillText("1986+ 高德拉特 · 时间缓冲", cx, H * 0.14);
-
-      if (showHitachi) {
-        // 日立工具五年净利翻五倍：一笔凌厉朱砂斜锋（×5 稳居安全区）
-        ctx.beginPath();
-        ctx.moveTo(W * 0.18, cy + 56);
-        ctx.quadraticCurveTo(W * 0.54, cy + 42, W * 0.78, cy - 56);
-        ctx.strokeStyle = this.accent(0.95);
-        ctx.lineWidth = 3.2;
-        ctx.stroke();
-        ctx.font = `700 28px "Songti SC", serif`;
-        ctx.fillStyle = this.accent(0.98);
-        ctx.fillText("×5", W * 0.77, cy - 76);
-        ctx.font = `600 13px "Songti SC", serif`;
-        ctx.fillStyle = this.accent(0.95);
-        ctx.fillText("日立工具 · 20,000+ 型号五年净利近五倍", cx, cy + 84);
-      } else {
-        ctx.font = `500 13px "PingFang SC", sans-serif`;
-        ctx.fillStyle = this.accent(0.95);
-        ctx.fillText("按缓冲时间放料，适应高混流", cx, cy + 84);
+    // ② 骰子（第 4 句「每人每轮摇一颗骰子」）
+    const a4 = this.rv(4, t, b);
+    this.stage(a4, 8, () => {
+      for (let i = 0; i < 5; i++) {
+        const x = padX + i * stepX;
+        const bounce = this.manual.ch01RollAnim * Math.sin(this.freeTime * 24 + i) * 4;
+        this.drawDie(x, baseY - bowlR - 30 + bounce, 26, dice[i], stacks[i] > 6);
       }
-    }
+    });
 
-    // 底部极简三代切点指示条（三颗胶囊点）
-    const labels = ["空间", "库存", "时间"];
-    for (let k = 0; k < 3; k++) {
-      const lx = cx + (k - 1) * 78;
-      const ly = H * 0.84;
-      const active = k === era;
-      ctx.beginPath();
-      ctx.arc(lx - 18, ly, active ? 4.5 : 3, 0, Math.PI * 2);
-      ctx.fillStyle = active ? this.accent(0.95) : this.ink(0.24);
-      ctx.fill();
-      ctx.font = `${active ? 700 : 500} 13px "Songti SC", serif`;
-      ctx.fillStyle = active ? this.ink(0.96) : this.muted(0.88);
-      ctx.fillText(labels[k], lx + 8, ly + 0.5);
-    }
-    ctx.restore();
+    // ③ 均值（第 5 句）
+    this.stage(this.rv(5, t, b), 6, () => {
+      this.txt("每轮平均做 3.5 件 —— 算得刚刚好", W / 2, H * 0.105, { size: 15, color: this.muted(0.95), serif: false });
+    });
 
-    this.drawHintFoot("轻触画布 · 切换福特、大野耐一与高德拉特三代器物");
-  }
-
-  /* ================= 第 5 章：单一瓶颈雕塑四重实时 Morph（齿轮→潮汐→代码→大脑） ================= */
-  drawCh05(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cx = W / 2, cy = H * 0.44;
-    const form = this.manual.ch05Form !== null ? this.manual.ch05Form : this.autoCh05Form(t);
-
-    const meta = [
-      { title: "工厂 · 铁疙瘩", sub: "管住物理瓶颈机器", col: this.ochre(0.96) },
-      { title: "市场 · 订单与余量", sub: "多数企业卡在需求，内部留保护产能", col: this.accent(0.96) },
-      { title: "软件 · 代码与看板", sub: "微软 DBR 分叉看板，管住崩溃运维", col: this.sage(0.96) },
-      { title: "大脑 · 知识与决策", sub: "砍掉大蓝图，瓶颈漂进每个人的脑子", col: this.accent(0.98) }
-    ][form];
-
-    ctx.save();
-    // 形态骨架线（极细、呼吸感）
-    if (form === 0) {
-      ctx.beginPath();
-      ctx.arc(cx, cy - 10, 44, 0, Math.PI * 2);
-      ctx.strokeStyle = this.ochre(0.45);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    } else if (form === 1) {
-      for (let r = 1; r <= 4; r++) {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy - 10, r * 30, r * 20, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = this.accent(0.14 + (r === 4 ? 0.35 : 0));
-        ctx.lineWidth = r === 4 ? 1.8 : 1;
-        if (r === 4) ctx.setLineDash([5, 5]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    } else if (form === 2) {
-      for (let l = -1; l <= 1; l++) {
-        const lx = cx + l * Math.min(88, W * 0.24);
-        ctx.beginPath();
-        ctx.moveTo(lx, cy - 95);
-        ctx.lineTo(lx, cy + 80);
-        ctx.strokeStyle = this.sage(0.28);
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-    } else {
-      // 大脑星云内部发光突触连线
-      ctx.strokeStyle = this.accent(0.18);
-      ctx.lineWidth = 0.85;
-      for (let i = 0; i < 42; i++) {
-        const a = this.swarm[i * 5];
-        const b = this.swarm[(i * 5 + 17) % this.N];
-        if (Math.hypot(a.x - b.x, a.y - b.y) < 92) {
+    // ④ 半成品堆积（第 10 句，随轮次升高）
+    const a10 = this.rv(10, t, b);
+    this.stage(a10, 0, () => {
+      for (let i = 1; i < 4; i++) {
+        const x = padX + i * stepX;
+        const n = stacks[i];
+        for (let k = 0; k < n; k++) {
+          const row = Math.floor(k / 3);
+          const col = k % 3;
+          const px = x - bowlR * 0.55 + col * bowlR * 0.55 + (row % 2) * 5;
+          const py = baseY - bowlR * 0.42 - row * bowlR * 0.46;
+          const ctx = this.ctx;
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          ctx.arc(px, py, bowlR * 0.20, 0, Math.PI * 2);
+          ctx.fillStyle = i === 2 ? this.accent(0.85) : this.ink(0.4);
+          ctx.fill();
         }
       }
-    }
+    });
 
-    // 220 颗实时 Morph 粒子雕塑本体
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
+    // ⑤ 在制品与交期（第 10 句）
+    this.stage(a10, 0, () => {
+      const boxW = Math.min(W * 0.52, 240);
+      this.box(W / 2 - boxW / 2, H * 0.775, boxW, 46, { r: 9, fill: this.accent(0.10), stroke: this.accent(0.55) });
+      this.txt(`在制品 ${wip} 件 · 交货期 +${Math.max(0, wip - 4)} 天`, W / 2, H * 0.775 + 23, {
+        size: 16, weight: 600, color: this.accent(0.98), serif: false
+      });
+    });
+
+    // ⑥ 换品种全白干（第 11 句）
+    this.stage(this.rv(11, t, b), 0, () => {
+      this.txt("一换品种，碗里的半成品全作废", W / 2, H * 0.175, { size: 15, color: this.accent(0.95), serif: false });
+    });
+
+    // ⑦ 铁律（第 13 句）
+    this.stage(this.rv(13, t, b), 0, () => {
+      this.txt("平衡流动，不要平衡产能", W / 2, H * 0.90, { size: 18, weight: 700, color: this.ink(0.96) });
+    });
+
+    // 第 1 句：全排满的本能
+    this.stage(this.rv(1, t, b) * (1 - this.rv(3, t, b) * 0.65), 0, () => {
+      this.txt("把每个人都排满，谁也不许闲着", W / 2, H * 0.105, { size: 16, weight: 600, color: this.ochre(0.98), serif: false });
+    });
+
+    this.drawFoot(this.rv(13, t, b) > 0.4 ? "轻触料碗 · 再摇一轮看看" : "轻触画布 · 摇下一轮骰子", 0.85);
+  }
+
+  drawDie(x, y, size, val, cold) {
+    const ctx = this.ctx;
+    const s = size, h = s / 2;
+    this.box(x - h, y - h, s, s, { r: 5, fill: this.paper(0.85), stroke: cold ? this.accent(0.9) : this.ink(0.5), lw: 1.4 });
+    const dot = s * 0.085;
+    const pts = {
+      1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]],
+      4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+      6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]
+    }[val] || [[0, 0]];
+    ctx.save();
+    ctx.fillStyle = this.ink(0.85);
+    for (const [dx, dy] of pts) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.kind === 2 ? p.r * 1.45 : p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.kind === 2 ? this.accent(0.95) : (form === 2 ? this.sage(0.72) : this.ink(0.55));
+      ctx.arc(x + dx * s * 0.26, y + dy * s * 0.26, dot, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
 
-    // 雕塑正下方刀刻铭文（仅两行，极简震撼）
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 20px "Songti SC", serif`;
-    ctx.fillStyle = meta.col;
-    ctx.fillText(meta.title, cx, H * 0.76);
+  /* ============================================================
+     第 2 章｜鼓、时间与旧尺子：节奏、缓冲、绳子，最后卡在账本上
+     ============================================================ */
+  drawCh02(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const beltY = H * 0.44;
+    const padX = W * 0.09;
+    const span = W - padX * 2;
 
-    ctx.font = `500 12.5px "PingFang SC", sans-serif`;
-    ctx.fillStyle = this.muted(0.92);
-    ctx.fillText(meta.sub, cx, H * 0.83);
+    // 五道工序：宽度按产能，第三道最窄
+    const cap = [0.20, 0.17, 0.11, 0.17, 0.19];
+    let cx = padX;
+    const boxes = [];
+    for (let i = 0; i < 5; i++) {
+      const w = span * cap[i];
+      boxes.push({ x: cx, w, i });
+      cx += w + span * 0.012;
+    }
+    const nb = boxes[2];
 
-    // 顶部极细 4 段形态标尺
-    const tags = ["工厂", "市场", "软件", "大脑"];
-    for (let k = 0; k < 4; k++) {
-      const tx = cx + (k - 1.5) * 66;
-      const act = k === form;
-      ctx.font = `${act ? 700 : 500} 12.5px "Songti SC", serif`;
-      ctx.fillStyle = act ? this.accent(0.98) : this.ink(0.62);
-      ctx.fillText(tags[k], tx, H * 0.085);
-      if (act) {
-        ctx.fillRect(tx - 12, H * 0.085 + 11, 24, 2);
+    // ① 五道工序底图（全程在）
+    this.stage(1, 0, () => {
+      for (const bx of boxes) {
+        this.box(bx.x, beltY - 26, bx.w, 52, {
+          r: 6,
+          fill: bx.i === 2 ? this.accent(0.10) : this.paper(0.55),
+          stroke: bx.i === 2 ? this.accent(0.62) : this.ink(0.26)
+        });
+        this.txt(`工${bx.i + 1}`, bx.x + bx.w / 2, beltY, { size: 14, color: this.muted(0.95), serif: false });
       }
-    }
-    ctx.restore();
+      this.line(padX, beltY + 62, W - padX, beltY + 62, this.ink(0.18), 1.2, [4, 6]);
+    });
 
-    this.drawHintFoot("轻触画布 · 触发瓶颈雕塑实时形态蜕变");
-  }
+    // ② 鼓：整条链只听最窄那一环（第 2 句）
+    this.stage(this.rv(2, t, b), 0, () => {
+      this.txt("鼓", nb.x + nb.w / 2, beltY - 52, { size: 20, weight: 700, color: this.accent(0.98) });
+      this.txt("整条链只听最窄这一环的节奏", W / 2, H * 0.155, { size: 15, color: this.muted(0.95), serif: false });
+    });
 
-  /* ================= 第 6 章：深墨 AI 反应环轰击巨闸（砸碎旧尺子→翡翠激光束） ================= */
-  drawCh06(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cy = H * 0.44;
-    const xAI = W * 0.16;
-    const xGate = W * 0.48;
-    const xOut = W * 0.82;
-    const newRule = this.manual.ch06NewRule !== null ? this.manual.ch06NewRule : false;
-
-    ctx.save();
-    // 220 颗算力粒子洪流（严格避开 AI 环、中央巨闸框与右侧结论铭文净区）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      if (Math.abs(p.x - xGate) < 42) continue;
-      if (p.x > xOut - 38 && Math.abs(p.y - (cy - 10)) < 46) continue;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (newRule ? 1.1 : 1.05), 0, Math.PI * 2);
-      if (p.x < xGate) ctx.fillStyle = this.ochre(0.78);
-      else ctx.fillStyle = newRule ? this.sage(0.88) : this.accent(0.70);
-      ctx.fill();
-    }
-
-    // 翡翠激光中心光带（新规则激活时）
-    if (newRule) {
-      const grad = ctx.createLinearGradient(xGate + 36, 0, xOut - 38, 0);
-      grad.addColorStop(0, "rgba(108,196,158,0.45)");
-      grad.addColorStop(1, "rgba(108,196,158,0.06)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(xGate + 36, cy - 18, Math.max(20, xOut - xGate - 74), 16);
-    }
-
-    // 左侧双层旋转 AI 引擎环
-    ctx.save();
-    ctx.translate(xAI, cy - 10);
-    ctx.rotate(this.freeTime * 0.7);
-    ctx.beginPath();
-    ctx.arc(0, 0, 28, 0, Math.PI * 2);
-    ctx.strokeStyle = this.ochre(0.85);
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([7, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 17px "Songti SC", serif`;
-    ctx.fillStyle = this.ochre(0.98);
-    ctx.fillText("AI", xAI, cy - 10);
-
-    // 中央规则巨闸（纯净实心深墨衬底，零粒子穿透）
-    const gw = 72, gh = 114;
-    this.roundRectPath(xGate - gw / 2, cy - 10 - gh / 2, gw, gh, 10);
-    ctx.fillStyle = newRule ? "#121f19" : "#221412";
-    ctx.fill();
-    ctx.strokeStyle = newRule ? this.sage(0.96) : this.accent(0.96);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.font = `700 14px "Songti SC", serif`;
-    ctx.fillStyle = newRule ? this.sage(0.98) : this.accent(0.98);
-    ctx.fillText(newRule ? "新规则" : "旧规则", xGate, cy - 30);
-    ctx.font = `500 11px "PingFang SC", sans-serif`;
-    ctx.fillStyle = this.ink(0.94);
-    ctx.fillText(newRule ? "真产出" : "按字数", xGate, cy - 4);
-    ctx.fillText(newRule ? "核实认账" : "按代码量", xGate, cy + 16);
-
-    // 右侧极简结论铭文（带净区暗夜底罩）
-    this.drawClearPlate(xOut, cy - 10, 56, 62, 10, 0.92);
-    ctx.font = `700 15px "Songti SC", serif`;
-    ctx.fillStyle = newRule ? this.sage(0.98) : this.accent(0.98);
-    ctx.fillText(newRule ? "真实" : "光速", xOut, cy - 22);
-    ctx.fillText(newRule ? "产出" : "垃圾", xOut, cy + 2);
-
-    // 底部一句尖锐刀刻铭文
-    ctx.font = `700 15.5px "Songti SC", serif`;
-    ctx.fillStyle = newRule ? this.sage(0.96) : this.ink(0.92);
-    ctx.fillText(newRule ? "换掉旧尺子，技术才把限制变收益" : "不改旧规矩，只放大坏指标", W / 2, H * 0.82);
-    ctx.restore();
-
-    this.drawHintFoot("轻触中央巨闸 · 亲手砸碎旧考核尺子");
-  }
-
-  /* ================= 第 7 章：上下双窄口夹击 + 连续拖拽 1×~10,000× 膨胀腹腔 ================= */
-  drawCh07(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cx = W / 2;
-    const pow = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(t);
-    const ratio = pow / 4;
-    const mult = Math.round(Math.pow(10, pow));
-
-    const topY = H * 0.16;
-    const neckY = H * 0.65;
-    const botY = H * 0.79;
-    const bellyHalfW = this.lerp(34, W * 0.42, ratio);
-
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // 上游窄口：「提出真问题 · 1×」
-    ctx.font = `600 12px "Songti SC", serif`;
-    ctx.fillStyle = this.ochre(0.95);
-    ctx.fillText("上游窄口 · 提出真问题（1×）", cx, topY - 14);
-    ctx.beginPath();
-    ctx.moveTo(cx - 22, topY);
-    ctx.lineTo(cx + 22, topY);
-    ctx.strokeStyle = this.ochre(0.85);
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-
-    // 膨胀生成腹腔（平滑贝塞尔双曲线轮廓）
-    ctx.beginPath();
-    ctx.moveTo(cx - 20, topY + 2);
-    ctx.bezierCurveTo(cx - bellyHalfW, topY + (neckY - topY) * 0.35, cx - bellyHalfW, neckY - (neckY - topY) * 0.25, cx - 22, neckY);
-    ctx.lineTo(cx - 22, botY);
-    ctx.moveTo(cx + 20, topY + 2);
-    ctx.bezierCurveTo(cx + bellyHalfW, topY + (neckY - topY) * 0.35, cx + bellyHalfW, neckY - (neckY - topY) * 0.25, cx + 22, neckY);
-    ctx.lineTo(cx + 22, botY);
-    ctx.strokeStyle = ratio > 0.4 ? this.accent(0.65) : this.ink(0.35);
-    ctx.lineWidth = 1.6;
-    ctx.stroke();
-
-    // 窄口前翻涌的朱砂高压 WIP 赤潮
-    if (ratio > 0.12) {
-      const waveH = this.lerp(8, 76, ratio);
-      const grad = ctx.createLinearGradient(0, neckY - waveH, 0, neckY);
-      grad.addColorStop(0, "rgba(236, 104, 66, 0.05)");
-      grad.addColorStop(1, "rgba(236, 104, 66, 0.48)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(cx - bellyHalfW * 0.78, neckY - waveH);
-      ctx.lineTo(cx + bellyHalfW * 0.78, neckY - waveH);
-      ctx.lineTo(cx + 22, neckY);
-      ctx.lineTo(cx - 22, neckY);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 220 颗高压粒子（柔和避让腹腔核心数字区）
-    const numY = (topY + neckY) * 0.45;
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      if (Math.abs(p.x - cx) < 76 && Math.abs(p.y - numY) < 26) continue;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.kind === 2 ? p.r * 1.3 : p.r * 0.95, 0, Math.PI * 2);
-      if (p.y > neckY) ctx.fillStyle = this.sage(0.95);
-      else if (p.y > neckY - 68 * ratio) ctx.fillStyle = this.accent(0.68);
-      else ctx.fillStyle = this.ochre(0.56);
-      ctx.fill();
-    }
-
-    // 腹腔正中巨大倍率浮雕数字（净区暗墨衬底，锐利绝不糊字）
-    this.drawClearPlate(cx, numY, 148, 48, 24, 0.88);
-    ctx.font = `700 ${Math.round(this.lerp(24, 38, ratio))}px "Songti SC", serif`;
-    ctx.fillStyle = ratio > 0.45 ? this.ochre(0.98) : this.ink(0.96);
-    ctx.fillText(`×${mult.toLocaleString()}`, cx, numY);
-
-    if (ratio > 0.35) {
-      this.drawClearPlate(cx, neckY - 22, 186, 22, 11, 0.88);
-      ctx.font = `600 11.5px "PingFang SC", sans-serif`;
-      ctx.fillStyle = this.accent(0.98);
-      ctx.fillText("数字半成品（WIP ≠ 有效产出）", cx, neckY - 22);
-    }
-
-    // 下游活人铁喉窄口（微抬留出与底栏的舒展呼吸）
-    this.roundRectPath(cx - 102, neckY + 2, 204, 52, 10);
-    ctx.fillStyle = "#211412";
-    ctx.fill();
-    ctx.strokeStyle = this.accent(0.96);
-    ctx.lineWidth = 1.8;
-    ctx.stroke();
-    ctx.font = `700 14px "Songti SC", serif`;
-    ctx.fillStyle = "#f5efe4";
-    ctx.fillText("下游窄口 · 活人核实认账", cx, neckY + 20);
-    ctx.font = `500 12px "PingFang SC", sans-serif`;
-    ctx.fillStyle = "#f59d82";
-    ctx.fillText("机器不能坐牢 · 带宽仍是 1×", cx, neckY + 40);
-
-    // 右侧极细竖向倍率光学标尺（提示可上下拖拽）
-    const sx = W - 20;
-    const sy0 = H * 0.24, sy1 = H * 0.62;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy0);
-    ctx.lineTo(sx, sy1);
-    ctx.strokeStyle = this.ink(0.22);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    const knobY = this.lerp(sy1, sy0, ratio);
-    ctx.beginPath();
-    ctx.arc(sx, knobY, 5, 0, Math.PI * 2);
-    ctx.fillStyle = this.ochre(0.98);
-    ctx.fill();
-    ctx.restore();
-
-    this.drawHintFoot("上下拖动或轻触 · 连续推高 1× 至 10,000× 看爆仓");
-  }
-
-  /* ================= 第 8 章：三柱归零 + 弹性朱砂物理放料弦勒停 90% 废噪 ================= */
-  drawCh08(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const collapsed = t >= 16.9;
-    const ropeOn = this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (t >= 29.0);
-
-    const baseY = H * 0.78;
-    const ropeY = H * 0.49;
-
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    const hx = W * 0.80;
-    const hh = collapsed ? 168 : 118;
-
-    // 先画 220 颗算力光雨粒子（严格避开右侧「责任配额」红柱净区与底栏标签净区）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
-      if (p.x > hx - 42 && p.y > baseY - hh - 10) continue;
-      if (p.y > baseY - 4) continue;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.kind === 2 ? p.r * 1.4 : p.r, 0, Math.PI * 2);
-      if (p.kind === 2) ctx.fillStyle = this.ochre(0.96);
-      else ctx.fillStyle = ropeOn ? this.accent(0.58) : this.ink(0.38);
-      ctx.fill();
-    }
-
-    // 下方三座旧媒介石柱（空间 / 库存 / 时间 → 塌平至零线）
-    const oldNames = ["空间", "库存", "时间"];
-    const barW = Math.min(52, W * 0.135);
-    for (let i = 0; i < 3; i++) {
-      const bx = W * (0.16 + i * 0.18);
-      const bh = collapsed ? 4 : 92;
-      this.roundRectPath(bx - barW / 2, baseY - bh, barW, bh, 3);
-      ctx.fillStyle = collapsed ? "rgba(245,239,228,0.18)" : "rgba(245,239,228,0.24)";
-      ctx.fill();
-      ctx.font = `500 12px "Songti SC", serif`;
-      ctx.fillStyle = collapsed ? this.muted(0.75) : this.ink(0.88);
-      ctx.fillText(oldNames[i], bx, baseY + 18);
-      if (collapsed) {
-        ctx.font = `500 10.5px "PingFang SC", sans-serif`;
-        ctx.fillStyle = this.muted(0.68);
-        ctx.fillText("→ 0", bx, baseY - 14);
+    // ③ 时间缓冲（第 3 句）
+    this.stage(this.rv(3, t, b), 0, () => {
+      const bw = nb.w + span * 0.05;
+      const x0 = nb.x - bw * 0.16;
+      const ctx = this.ctx;
+      ctx.save();
+      this.rr(x0, beltY - 34, bw, 68, 6);
+      ctx.clip();
+      ctx.strokeStyle = this.sage(0.35);
+      ctx.lineWidth = 1.2;
+      for (let k = -80; k < 160; k += 7) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + k, beltY - 34);
+        ctx.lineTo(x0 + k + 68, beltY + 34);
+        ctx.stroke();
       }
-    }
+      ctx.restore();
+      this.box(x0, beltY - 34, bw, 68, { r: 6, stroke: this.sage(0.7), lw: 1.4, dash: [5, 4] });
+      this.txt("时间缓冲 3 天", nb.x + nb.w / 2, beltY + 88, { size: 15, weight: 600, color: this.sage(0.98), serif: false });
+    });
 
-    // 弹性放料弦从左缘拉至「责任配额」红柱左缘锚点（绝不穿透红柱、彻底消除红绿视觉打架！）
-    const ropeRightX = hx - 36;
-    const ropeMidX = (W * 0.06 + ropeRightX) / 2;
-    const sag = ropeOn ? this.ch08RopeSag : 20;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.06, ropeY);
-    ctx.quadraticCurveTo(ropeMidX, ropeY + sag, ropeRightX, ropeY);
-    ctx.strokeStyle = ropeOn ? this.sage(0.98) : this.accent(0.55);
-    ctx.lineWidth = ropeOn ? 2.6 : 1.5;
-    if (!ropeOn) ctx.setLineDash([6, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 锚点金属小铆钉
-    ctx.beginPath();
-    ctx.arc(ropeRightX, ropeY, 3.6, 0, Math.PI * 2);
-    ctx.fillStyle = ropeOn ? this.sage(0.98) : this.accent(0.85);
-    ctx.fill();
-
-    // 弦中央徽铭（带纯净深墨底遮罩，居中于左侧放料弦）
-    const pillW = 186, pillH = 30;
-    this.roundRectPath(ropeMidX - pillW / 2, ropeY + sag * 0.5 - pillH / 2, pillW, pillH, 15);
-    ctx.fillStyle = ropeOn ? "#12211b" : "#221412";
-    ctx.fill();
-    ctx.strokeStyle = ropeOn ? this.sage(0.96) : this.accent(0.82);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-    ctx.font = `700 12px "Songti SC", serif`;
-    ctx.fillStyle = ropeOn ? this.sage(0.98) : this.accent(0.96);
-    ctx.fillText(ropeOn ? "放料绳扣紧 · 砍掉九成废噪" : "未绑绳 · 算力洪流淹没注意", ropeMidX, ropeY + sag * 0.5 + 0.5);
-
-    // 最后绘制第四柱「责任配额」（实心深朱墨底，零粒子穿透、边界绝对锋利）
-    this.roundRectPath(hx - 34, baseY - hh, 68, hh, 8);
-    ctx.fillStyle = "#2b1612";
-    ctx.fill();
-    ctx.strokeStyle = this.accent(0.98);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.font = `700 14.5px "Songti SC", serif`;
-    ctx.fillStyle = "#f5efe4";
-    ctx.fillText("责任", hx, baseY - hh * 0.56);
-    ctx.fillText("配额", hx, baseY - hh * 0.56 + 21);
-    ctx.font = `600 12px "Songti SC", serif`;
-    ctx.fillStyle = this.accent(0.98);
-    ctx.fillText("第四代", hx, baseY + 18);
-    ctx.restore();
-
-    this.drawHintFoot("轻触或拨动弦身 · 拉紧「活人署名核实」放料绳");
-  }
-
-  /* ================= 第 9 章：暗夜石碑崩碎 → 破晓三颗多面原石 + 鲁迅问句 ================= */
-  drawCh09(t) {
-    const ctx = this.ctx;
-    const W = this.W, H = this.H;
-    const cx = W / 2;
-    const broken = this.manual.ch09Dawn !== null ? this.manual.ch09Dawn : (t >= 24.7);
-    const gap = Math.min(112, W * 0.30);
-
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    // 220 颗粒子（暗夜焦躁微尘 vs 破晓环绕三原石的暖金星辉）
-    for (let i = 0; i < this.N; i++) {
-      const p = this.swarm[i];
+    // ④ 绳：从源头拉住（第 5 句）
+    this.stage(this.rv(5, t, b), 0, () => {
+      const x1 = boxes[0].x + boxes[0].w / 2;
+      const x2 = nb.x + nb.w / 2;
+      const y1 = beltY - 40, y2 = beltY - 40;
+      const ctx = this.ctx;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = broken ? this.ochre(0.45) : this.accent(0.42);
-      ctx.fill();
-    }
+      ctx.moveTo(x1, y1);
+      const sag = 26 + Math.sin(this.freeTime * 4) * 2;
+      ctx.quadraticCurveTo((x1 + x2) / 2, y1 - sag, x2, y2);
+      ctx.strokeStyle = this.ochre(0.9);
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      this.txt("绳", (x1 + x2) / 2, y1 - sag - 14, { size: 17, weight: 700, color: this.ochre(0.98) });
+      this.txt("提前一个缓冲时间才放料", W / 2, H * 0.215, { size: 15, color: this.muted(0.95), serif: false });
+    });
 
-    if (!broken) {
-      // 深墨下三座巨大沉重极简石碑（零冗字）
-      const slabs = ["考高分", "标准件", "熬工时"];
-      const sw = Math.min(82, gap * 0.78);
-      const sh = 148;
-      const topY = H * 0.20;
-      const crackPulse = 0.55 + Math.sin(this.freeTime * 5) * 0.35;
-
-      for (let i = 0; i < 3; i++) {
-        const sx = cx + (i - 1) * gap;
-        this.roundRectPath(sx - sw / 2, topY, sw, sh, 6);
-        ctx.fillStyle = "rgba(245, 239, 228, 0.08)";
+    // ⑤ 非瓶颈主动慢下来（第 6 句）
+    this.stage(this.rv(6, t, b), 0, () => {
+      this.txt("不卡的工位主动慢下来", W / 2, H * 0.275, { size: 15, color: this.sage(0.96), serif: false });
+      for (const bx of boxes) {
+        if (bx.i === 2) continue;
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = this.sage(0.10);
+        this.rr(bx.x, beltY - 26, bx.w, 52, 6);
         ctx.fill();
-        ctx.strokeStyle = this.ink(0.32);
+        ctx.restore();
+      }
+    });
+
+    // ⑥ 半年后又全退回去（第 8 句）
+    this.stage(this.rv(8, t, b) * 0.95, 0, () => {
+      this.arrow(nb.x + nb.w / 2, beltY + 108, boxes[0].x + 30, beltY + 108, this.accent(0.8), 1.6, 7);
+      this.txt("半年后，改顺的工厂又全退回去了", W / 2, H * 0.70, { size: 15, color: this.accent(0.95), serif: false });
+    });
+
+    // ⑦ 旧尺子（第 11 句起）
+    const ledgerOn = this.manual.ch02Ledger !== null ? this.manual.ch02Ledger : (b >= 11);
+    this.stage(this.rv(11, t, b), 0, () => {
+      const rx = padX, rw = W - padX * 2, ry = H * 0.775;
+      this.box(rx, ry, rw, 44, {
+        r: 6,
+        fill: ledgerOn ? this.accent(0.12) : this.paper(0.6),
+        stroke: ledgerOn ? this.accent(0.75) : this.ink(0.25)
+      });
+      for (let k = 0; k < 24; k++) {
+        const tx = rx + 10 + k * (rw - 20) / 23;
+        this.line(tx, ry + 30, tx, ry + 38, this.ink(0.34), 1);
+      }
+      this.txt("旧尺子 · 按机器开动率考核", W / 2, ry + 20, {
+        size: 15, weight: 600, color: ledgerOn ? this.accent(0.98) : this.muted(0.95), serif: false
+      });
+    });
+    this.stage(this.rv(12, t, b), 0, () => {
+      this.txt("谁让机器闲着，谁挨罚", W / 2, H * 0.885, { size: 15, color: this.accent(0.95), serif: false });
+    });
+
+    // ⑧ 结论（第 13 句）
+    this.stage(this.rv(13, t, b), 0, () => {
+      this.txt("真卡点不在铁疙瘩上，在尺子上", W / 2, H * 0.935, { size: 18, weight: 700, color: this.ink(0.96) });
+    });
+
+    this.drawFoot(ledgerOn ? "轻触画布 · 撤掉这把旧尺子试试" : "轻触画布 · 换上旧尺子看看", 0.85);
+  }
+
+  /* ============================================================
+     第 3 章｜掀开看不见的假前提：冲突图 → 抽掉前提 → 两难散掉
+     ============================================================ */
+  drawCh03(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const phase = this.manual.ch03Phase !== null ? this.manual.ch03Phase : this.autoCh03Phase(t);
+
+    const leftX = W * 0.10, rightX = W * 0.58, bw = W * 0.32, bh = 40;
+    const yA = H * 0.245, yB = H * 0.435;
+
+    // ① 两难四格（第 6 句）
+    this.stage(this.rv(6, t, b), 8, () => {
+      this.box(leftX, yA, bw, bh, { r: 7, fill: this.paper(0.6), stroke: this.ink(0.4) });
+      this.txt("多备货", leftX + bw / 2, yA + bh / 2, { size: 16, weight: 600 });
+      this.box(leftX, yB, bw, bh, { r: 7, fill: this.paper(0.6), stroke: this.ink(0.4) });
+      this.txt("少备货", leftX + bw / 2, yB + bh / 2, { size: 16, weight: 600 });
+
+      this.box(rightX, yA, bw, bh, { r: 7, fill: this.accent(0.08), stroke: this.accent(0.5) });
+      this.txt("压死现金", rightX + bw / 2, yA + bh / 2, { size: 16, weight: 600, color: this.accent(0.98) });
+      this.box(rightX, yB, bw, bh, { r: 7, fill: this.accent(0.08), stroke: this.accent(0.5) });
+      this.txt("断货失客", rightX + bw / 2, yB + bh / 2, { size: 16, weight: 600, color: this.accent(0.98) });
+
+      // 交叉冲突箭头
+      this.arrow(leftX + bw + 4, yA + bh / 2, rightX - 6, yB + bh / 2, this.ink(0.55), 1.5, 7);
+      this.arrow(leftX + bw + 4, yB + bh / 2, rightX - 6, yA + bh / 2, this.ink(0.55), 1.5, 7);
+      this.txt("⚡", W / 2, (yA + yB) / 2 + bh / 2, { size: 20, color: this.accent(0.9) });
+    });
+
+    // ② 吵了几十年（第 7 句）
+    this.stage(this.rv(7, t, b), 0, () => {
+      this.txt("吵了几十年，没有赢家", W / 2, H * 0.545, { size: 15, color: this.muted(0.95), serif: false });
+    });
+
+    // ③ 掀开假前提（第 8 句）
+    this.stage(this.rv(8, t, b), 0, () => {
+      const ax = W * 0.30, aw = W * 0.42, ay = H * 0.60, ah = 46;
+      this.box(ax, ay, aw, ah, {
+        r: 7,
+        fill: phase >= 1 ? this.ochre(0.16) : this.paper(0.5),
+        stroke: this.ochre(0.85),
+        lw: 1.5,
+        dash: [6, 4]
+      });
+      this.txt("补货太慢，只能靠猜、大批量囤货", ax + aw / 2, ay + ah / 2, {
+        size: 14, weight: 600, color: this.ochre(0.98), serif: false
+      });
+      this.txt("↑ 箭头底下那句没人敢质疑的假前提", W / 2, ay + ah + 18, { size: 14, color: this.muted(0.9), serif: false });
+    });
+
+    // ④ 抽掉前提 → 两难散掉（第 10 句）
+    this.stage(this.rv(10, t, b), 0, () => {
+      if (phase >= 2) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = this.accent(0.35);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(leftX + 2, yA + bh / 2); ctx.lineTo(rightX + bw - 2, yB + bh / 2);
+        ctx.moveTo(leftX + 2, yB + bh / 2); ctx.lineTo(rightX + bw - 2, yA + bh / 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      this.box(W * 0.26, H * 0.735, W * 0.48, 42, { r: 21, fill: this.sage(0.16), stroke: this.sage(0.8) });
+      this.txt("小批 · 高频 · 动态补货", W / 2, H * 0.735 + 21, { size: 16, weight: 700, color: this.sage(0.98), serif: false });
+    });
+
+    // ⑤ 晚年那句（第 12 句）
+    this.stage(this.rv(12, t, b), 0, () => {
+      this.txt("永远别说「我知道了」", W / 2, H * 0.875, { size: 18, weight: 700, color: this.ink(0.96) });
+    });
+
+    this.drawFoot(phase >= 2 ? "轻触画布 · 换回两难的样子" : "轻触画布 · 抽掉这句假前提", 0.85);
+  }
+
+  /* ============================================================
+     第 4 章｜百年流动三代尺：三个人，三把尺，同一个作用
+     ============================================================ */
+  drawCh04(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const era = this.manual.ch04Era !== null ? this.manual.ch04Era : this.autoCh04Era(t);
+
+    const rows = [
+      { y: H * 0.30, year: "1913", who: "福特", tool: "空间", how: "空地摆满，立刻停机", col: () => this.ochre(1) },
+      { y: H * 0.475, year: "1950s", who: "大野耐一", tool: "库存看板", how: "无卡不生产", col: () => this.sage(1) },
+      { y: H * 0.65, year: "1986+", who: "高德拉特", tool: "时间缓冲", how: "按时间放料，才扛得住高混流", col: () => this.accent(1) }
+    ];
+
+    // ① 开场问题（第 4 句）：抄了还不到两成
+    this.stage(this.rv(4, t, b), 0, () => {
+      this.txt("丰田把精益全公开了，日本企业照抄的成功率不到 20%", W / 2, H * 0.115, {
+        size: 14.5, color: this.muted(0.95), serif: false
+      });
+    });
+
+    // ② 一句总纲（第 9 句）
+    this.stage(this.rv(9, t, b), 0, () => {
+      this.txt("尺子要说清：什么时候不要生产", W / 2, H * 0.175, {
+        size: 15, weight: 600, color: this.ink(0.9), serif: false
+      });
+    });
+
+    // ③ 三把尺（第 10-11 句逐把亮起）
+    rows.forEach((r, i) => {
+      const a = this.rv(10 + (i > 0 ? 1 : 0), t, b) * (i === 0 ? 1 : 1);
+      const on = era === i;
+      this.stage(a, 6, () => {
+        const x = W * 0.09, w = W * 0.82, h = 56;
+        this.box(x, r.y, w, h, {
+          r: 8,
+          fill: on ? r.col() === this.ochre(1) ? this.ochre(0.14) : (i === 1 ? this.sage(0.14) : this.accent(0.12)) : this.paper(0.5),
+          stroke: on ? r.col() : this.ink(0.22),
+          lw: on ? 1.8 : 1
+        });
+        // 尺子刻度
+        for (let k = 0; k < 16; k++) {
+          const tx = x + 12 + k * (w - 24) / 15;
+          this.line(tx, r.y + h - 6, tx, r.y + h - (k % 4 === 0 ? 14 : 10), this.ink(0.30), 1);
+        }
+        this.txt(r.year, x + 14, r.y + 19, { size: 14.5, weight: 600, color: this.muted(1), align: "left", serif: false });
+        this.txt(r.who, x + 14, r.y + 40, { size: 16, weight: 700, align: "left", color: on ? this.ink(0.98) : this.ink(0.7) });
+        this.txt(`${r.tool}限产`, x + w - 14, r.y + 20, { size: 16, weight: 700, align: "right", color: on ? r.col() : this.ink(0.6) });
+        this.txt(r.how, x + w - 14, r.y + 40, { size: 13, align: "right", color: this.muted(0.92), serif: false });
+      });
+    });
+
+    // ④ 日立工具（第 12-14 句）
+    this.stage(this.rv(12, t, b), 0, () => {
+      this.txt("日立工具 20,000+ 型号 · 推精益屡败", W / 2, H * 0.79, { size: 14.5, color: this.muted(0.95), serif: false });
+    });
+    this.stage(this.rv(13, t, b), 0, () => {
+      this.txt("换成时间缓冲 → 五年净利 ×5", W / 2, H * 0.87, {
+        size: 19, weight: 700, color: this.accent(0.98), serif: false
+      });
+    });
+
+    this.drawFoot("轻触三代尺 · 换一把看看", 0.85);
+  }
+
+  /* ============================================================
+     第 5 章｜走出工厂的四十年：一条时间轴，一个卡点往上游漂
+     ============================================================ */
+  drawCh05(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const form = this.manual.ch05Form !== null ? this.manual.ch05Form : this.autoCh05Form(t);
+
+    const axisY = H * 0.50;
+    const x0 = W * 0.075, x1 = W * 0.925;
+    // 每一站的亮起时刻 = 配音说到它的那一句（不再另设一套时间）
+    const stops = [
+      { y: "1979", label: "OPT 排程软件", at: this.capStart(4) },
+      { y: "1984", label: "《目标》五只碗", at: this.capStart(5) },
+      { y: "1986", label: "《竞赛》鼓缓冲绳", at: this.capStart(6) },
+      { y: "1990", label: "五步聚焦法", at: this.capStart(7) },
+      { y: "1997", label: "关键链", at: this.capStart(8) },
+      { y: "2000", label: "必要但不充分", at: this.capStart(9) },
+      { y: "2009", label: "巨人的肩膀", at: this.capStart(10) },
+      { y: "2011", label: "高德拉特离世", at: this.capStart(11) },
+      { y: "2025", label: "编码不再稀缺", at: this.capStart(12) }
+    ];
+
+    // 四层地层：工厂 → 市场 → 软件 → 知识工作
+    const bands = [
+      { name: "车间", col: () => this.ochre(1) },
+      { name: "市场", col: () => this.accent(1) },
+      { name: "软件", col: () => this.sage(1) },
+      { name: "大脑", col: () => this.accent(1) }
+    ];
+
+    // ① 时间轴骨架
+    this.stage(this.rv(0, t, b), 8, () => {
+      this.line(x0, axisY, x1, axisY, this.ink(0.34), 1.6);
+      for (let i = 0; i < stops.length; i++) {
+        const sx = x0 + (x1 - x0) * (i / (stops.length - 1));
+        this.line(sx, axisY - 5, sx, axisY + 5, this.ink(0.34), 1.4);
+      }
+    });
+
+    // ② 四层地名（随形态推进逐个点亮）
+    this.stage(this.rv(0, t, b), 0, () => {
+      for (let i = 0; i < 4; i++) {
+        const bx = W * 0.10 + i * (W * 0.80 / 4) + (W * 0.80 / 8);
+        const on = i === form;
+        const done = i < form;
+        this.txt(bands[i].name, bx, H * 0.20, {
+          size: on ? 20 : 16,
+          weight: on ? 700 : 500,
+          color: on ? bands[i].col() : (done ? this.ink(0.42) : this.ink(0.28))
+        });
+        if (on) this.line(bx - 20, H * 0.20 + 17, bx + 20, H * 0.20 + 17, bands[i].col(), 2);
+      }
+      this.txt("瓶颈一直在往上游漂", W / 2, H * 0.125, { size: 14.5, color: this.muted(0.92), serif: false });
+    });
+
+    // ③ 时间轴站点：说到哪一年，亮哪一站
+    const cur = this.voiceTime;
+    this.stage(1, 0, () => {
+      for (let i = 0; i < stops.length; i++) {
+        const sx = x0 + (x1 - x0) * (i / (stops.length - 1));
+        const lit = cur >= stops[i].at - 0.4;
+        const isLast = lit && (i === stops.length - 1 || cur < stops[i + 1].at - 0.4);
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.arc(sx, axisY, isLast ? 6 : 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = lit ? (isLast ? this.accent(1) : this.ink(0.55)) : this.ink(0.16);
+        ctx.fill();
+        if (isLast) {
+          ctx.beginPath();
+          ctx.arc(sx, axisY, 13, 0, Math.PI * 2);
+          ctx.strokeStyle = this.accent(0.4);
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        // 年份
+        this.txt(stops[i].y, sx, axisY + 27, {
+          size: 13.5,
+          weight: lit ? 700 : 500,
+          color: lit ? this.ink(0.9) : this.ink(0.22),
+          serif: false
+        });
+      }
+    });
+
+    // ④ 当前站说明（跟着配音滚动）
+    let curIdx = 0;
+    for (let i = 0; i < stops.length; i++) if (cur >= stops[i].at - 0.4) curIdx = i;
+    this.stage(1, 0, () => {
+      this.txt(stops[curIdx].label, W / 2, axisY + 62, {
+        size: 18, weight: 700, color: this.accent(0.98)
+      });
+    });
+
+    // ⑤ 三段讲解层（按句出现）
+    this.stage(this.rv(1, t, b), 0, () => {
+      this.txt("笨重的排程大刀被砍简", W / 2, H * 0.665, { size: 15, color: this.muted(0.95), serif: false });
+    });
+    this.stage(this.rv(3, t, b), 0, () => {
+      this.txt("多数公司不是做不出来，是订单不够", W / 2, H * 0.725, { size: 16, weight: 600, color: this.accent(0.96), serif: false });
+    });
+    this.stage(this.rv(5, t, b), 0, () => {
+      this.txt("内部必须留余量，绝不硬榨到 100%", W / 2, H * 0.785, { size: 15, color: this.sage(0.96), serif: false });
+    });
+    this.stage(this.rv(8, t, b), 0, () => {
+      this.txt("看板方法 · 运维管住崩溃", W / 2, H * 0.845, { size: 15, color: this.sage(0.96), serif: false });
+    });
+    this.stage(this.rv(12, t, b), 0, () => {
+      this.txt("这把刀磨进了知识工作", W / 2, H * 0.905, { size: 18, weight: 700, color: this.ink(0.96) });
+    });
+
+    this.drawFoot("轻触画布 · 跳到下一段地层", 0.85);
+  }
+
+  /* ============================================================
+     第 6 章｜必要，但绝不充分：新机器装上了，旧规矩还锁着门
+     ============================================================ */
+  drawCh06(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const gateOpen = this.manual.ch06NewRule === true;
+    const gateX = W * 0.44, gateW = W * 0.16;
+    const gateTop = H * 0.26, gateH = H * 0.36;
+    const cy = gateTop + gateH / 2;
+
+    // ① 左侧：AI 反应环
+    this.stage(this.rv(2, t, b), 0, () => {
+      const ax = W * 0.17;
+      const ctx = this.ctx;
+      const pulse = 1 + Math.sin(this.freeTime * 3.4) * 0.05;
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath();
+        ctx.arc(ax, cy, (W * 0.055) * pulse + k * 9, 0, Math.PI * 2);
+        ctx.strokeStyle = this.accent(0.5 - k * 0.13);
         ctx.lineWidth = 1.4;
         ctx.stroke();
-
-        // 竖排刀刻碑名
-        ctx.font = `700 19px "Songti SC", serif`;
-        ctx.fillStyle = this.ink(0.92);
-        const chars = slabs[i].split("");
-        chars.forEach((c, ci) => ctx.fillText(c, sx, topY + 42 + ci * 34));
       }
+      this.txt("AI", ax, cy, { size: 20, weight: 700, color: this.accent(1) });
+      this.txt("新技术", ax, cy + W * 0.055 + 26, { size: 14, color: this.muted(0.95), serif: false });
+      // 射向闸门的光束
+      if (!gateOpen) {
+        const ctx2 = this.ctx;
+        ctx2.beginPath();
+        ctx2.moveTo(ax + W * 0.06, cy - 8);
+        ctx2.lineTo(gateX - 4, cy - 8);
+        ctx2.moveTo(ax + W * 0.06, cy + 8);
+        ctx2.lineTo(gateX - 4, cy + 8);
+        ctx2.strokeStyle = this.accent(0.45);
+        ctx2.lineWidth = 1.6;
+        ctx2.stroke();
+      }
+    });
 
-      // 底部发光朱砂地缝
-      ctx.beginPath();
-      ctx.moveTo(W * 0.10, topY + sh + 16);
-      ctx.lineTo(W * 0.36, topY + sh + 22);
-      ctx.lineTo(W * 0.52, topY + sh + 10);
-      ctx.lineTo(W * 0.70, topY + sh + 24);
-      ctx.lineTo(W * 0.90, topY + sh + 14);
-      ctx.strokeStyle = this.accent(crackPulse);
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
+    // ② 闸门本身
+    this.stage(this.rv(4, t, b), 0, () => {
+      this.box(gateX, gateTop, gateW, gateH, {
+        r: 5,
+        fill: gateOpen ? this.sage(0.12) : this.ink(0.10),
+        stroke: gateOpen ? this.sage(0.8) : this.ink(0.55),
+        lw: 1.8
+      });
+      for (let k = 1; k < 5; k++) this.line(gateX + 4, gateTop + k * gateH / 5, gateX + gateW - 4, gateTop + k * gateH / 5, this.ink(0.16), 1);
+      this.txt(gateOpen ? "已开" : "闸", gateX + gateW / 2, gateTop - 16, {
+        size: 15, weight: 700, color: gateOpen ? this.sage(0.98) : this.muted(0.95)
+      });
+    });
 
-      ctx.font = `600 13.5px "Songti SC", serif`;
-      ctx.fillStyle = this.accent(0.96);
-      ctx.fillText("底座「标准答案稀缺」正在塌陷", cx, H * 0.78);
-    } else {
-      // 破晓暖宣纸：三颗自转折射多面原石
-      const gems = [
-        { name: "提真问题", col: this.accent(0.95), fill: "rgba(196,69,38,0.12)" },
-        { name: "肉身认账", col: this.ochre(0.96), fill: "rgba(148,102,28,0.12)" },
-        { name: "定好坏", col: this.sage(0.96), fill: "rgba(42,102,78,0.12)" }
-      ];
-      const gy0 = H * 0.41;
-      for (let i = 0; i < 3; i++) {
-        const gx = cx + (i - 1) * gap;
-        const g = gems[i];
-        const fy = Math.sin(this.freeTime * 2 + i * 1.4) * 5;
-        const r = Math.min(48, gap * 0.43);
+    // ③ 旧规则挂闸上（第 7 句）
+    this.stage(this.rv(7, t, b), 0, () => {
+      const bw = W * 0.40, bx = gateX + gateW / 2 - bw / 2, by = cy - 44;
+      this.box(bx, by, bw, 88, {
+        r: 8,
+        fill: gateOpen ? this.paper(0.75) : this.accent(0.12),
+        stroke: gateOpen ? this.ink(0.3) : this.accent(0.85),
+        lw: 1.6,
+        dash: gateOpen ? [5, 5] : undefined
+      });
+      this.txt("旧规则", gateX + gateW / 2, by + 22, { size: 15, weight: 700, color: this.accent(0.98), serif: false });
+      this.txt("按字数 · 按代码量发奖", gateX + gateW / 2, by + 46, { size: 14, color: this.accent(0.95), serif: false });
+      if (gateOpen) this.txt("（已砸掉）", gateX + gateW / 2, by + 68, { size: 13, color: this.sage(0.95), serif: false });
+      else this.txt("（还锁着）", gateX + gateW / 2, by + 68, { size: 13, color: this.muted(0.9), serif: false });
+    });
 
+    // ④ 收益 = 0（第 8 句）
+    this.stage(this.rv(8, t, b), 0, () => {
+      const rx = W * 0.80;
+      this.txt("收益", rx, cy - 18, { size: 14, color: this.muted(0.95), serif: false });
+      this.txt(gateOpen ? "↑" : "0", rx, cy + 16, {
+        size: 40, weight: 700, color: gateOpen ? this.sage(1) : this.accent(1)
+      });
+    });
+
+    // ⑤ 2026 峰会警告（第 10 句）
+    this.stage(this.rv(10, t, b), 0, () => {
+      this.txt("2026 国际制约理论峰会：AI 不纠正坏指标，只把它放大", W / 2, H * 0.20, {
+        size: 14, color: this.muted(0.95), serif: false
+      });
+    });
+
+    // ⑥ 坏指标被规模化放大（第 12 句）
+    this.stage(this.rv(12, t, b), 0, () => {
+      const rx = W * 0.80;
+      for (let k = 0; k < 3; k++) {
+        const off = 14 + k * 15;
+        this.arrow(gateX + gateW + 2, cy + 40 + k * 6, rx - 22, cy + 40 + off * 0.4, this.accent(0.34 - k * 0.07), 1.2, 5);
+      }
+      this.txt("坏指标 ×10000", rx, cy + 82, { size: 15, weight: 600, color: this.accent(0.95), serif: false });
+    });
+
+    // ⑦ 光速垃圾制造机（第 15 句）
+    this.stage(this.rv(15, t, b), 0, () => {
+      this.txt("光速垃圾制造机", W / 2, H * 0.735, {
+        size: 22, weight: 700, color: gateOpen ? this.sage(0.98) : this.accent(1)
+      });
+      this.txt(gateOpen ? "砸掉旧规矩，机器才变成产能" : "只装新机器，不改旧尺子", W / 2, H * 0.815, {
+        size: 14.5, color: this.muted(0.95), serif: false
+      });
+      // 底下那堆垃圾
+      for (let k = 0; k < 26; k++) {
+        const px = W * 0.30 + (k % 13) * (W * 0.40 / 12);
+        const py = H * 0.895 - Math.floor(k / 13) * 7;
+        const ctx = this.ctx;
         ctx.beginPath();
-        ctx.moveTo(gx, gy0 - r + fy);
-        ctx.lineTo(gx + r * 0.88, gy0 - r * 0.24 + fy);
-        ctx.lineTo(gx + r * 0.62, gy0 + r * 0.84 + fy);
-        ctx.lineTo(gx - r * 0.62, gy0 + r * 0.84 + fy);
-        ctx.lineTo(gx - r * 0.88, gy0 - r * 0.24 + fy);
-        ctx.closePath();
-        ctx.fillStyle = "#f5efe4";
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = gateOpen ? this.sage(0.3) : this.ink(0.28);
         ctx.fill();
-        ctx.fillStyle = g.fill;
-        ctx.fill();
-        ctx.strokeStyle = g.col;
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        ctx.font = `700 13px "Songti SC", serif`;
-        ctx.fillStyle = g.col;
-        ctx.fillText(g.name, gx, gy0 + 4 + fy);
       }
+    });
 
-      ctx.font = `700 20px "Songti SC", serif`;
-      ctx.fillStyle = this.ink(0.94);
-      ctx.fillText("「从来如此，就对吗？」", cx, H * 0.76);
-    }
-    ctx.restore();
-
-    this.drawHintFoot("轻触画布 · 敲碎工业时代的旧石碑");
+    this.drawFoot(gateOpen ? "轻触闸门 · 把旧规矩装回去" : "轻触中央巨闸 · 砸掉旧规矩", 0.85);
   }
 
-  /* ================= 第 10 章：精密物理阻尼光学罗盘 + 朱砂方印 ================= */
-  drawCh10(t) {
-    const ctx = this.ctx;
+  /* ============================================================
+     第 7 章｜编码免费，审查爆仓：口子放大一万倍，喉咙还是一样宽
+     ============================================================ */
+  drawCh07(t) {
     const W = this.W, H = this.H;
-    const cx = W / 2;
-    const compassY = H * 0.34;
-    const r = Math.min(78, H * 0.185);
+    const b = this.beatAt(t);
+    const pow = this.manual.ch07Pow !== null ? this.manual.ch07Pow : this.autoCh07Pow(t);
+    const mult = Math.round(Math.pow(10, pow));
 
-    ctx.save();
-    // 外轨 60 颗静谧星尘（取前 60 颗渲染，克制不扰中心）
-    for (let i = 0; i < 60; i++) {
-      const p = this.swarm[i * 3];
+    const topY = H * 0.22, throatY = H * 0.56, bottomY = H * 0.80;
+    const mouthW = W * (0.16 + 0.30 * (pow / 4));
+    const throatW = W * 0.17;
+
+    // ① 漏斗外廓（第 3 句：过去又慢又贵）
+    this.stage(this.rv(3, t, b), 8, () => {
+      const cx = W / 2;
+      const ctx = this.ctx;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2);
-      ctx.fillStyle = this.ochre(0.45);
+      ctx.moveTo(cx - mouthW / 2, topY);
+      ctx.lineTo(cx - throatW / 2, throatY);
+      ctx.lineTo(cx - throatW / 2, bottomY - 26);
+      ctx.lineTo(cx + throatW / 2, bottomY - 26);
+      ctx.lineTo(cx + throatW / 2, throatY);
+      ctx.lineTo(cx + mouthW / 2, topY);
+      ctx.strokeStyle = this.ink(0.42);
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = this.ink(0.05);
       ctx.fill();
-    }
+    });
 
-    // 旋转精密 60 刻度光学外环
-    ctx.save();
-    ctx.translate(cx, compassY);
-    ctx.rotate(this.freeTime * 0.10);
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.strokeStyle = this.ink(0.24);
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2);
-    ctx.strokeStyle = this.ink(0.10);
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    // ② 生成端：倍率读数（第 5 句）
+    this.stage(this.rv(5, t, b), 0, () => {
+      this.txt("生成", W / 2, topY - 46, { size: 15, weight: 600, color: this.muted(0.95), serif: false });
+      this.txt(`×${mult.toLocaleString()}`, W / 2, topY - 18, {
+        size: 30, weight: 700, color: this.accent(1)
+      });
+      // 涌进来的流量条
+      const ctx = this.ctx;
+      for (let k = 0; k < 14; k++) {
+        const px = W / 2 - mouthW / 2 + (k + 0.5) * mouthW / 14;
+        const yy = topY + 6 + ((this.freeTime * 90 + k * 37) % (throatY - topY - 12));
+        ctx.beginPath();
+        ctx.moveTo(px, yy);
+        ctx.lineTo(px, yy + 12 + pow * 3);
+        ctx.strokeStyle = this.accent(0.30);
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    });
 
-    for (let a = 0; a < 60; a++) {
-      const ang = (a / 60) * Math.PI * 2;
-      const major = a % 15 === 0;
-      const mid = a % 5 === 0;
-      const len = major ? 11 : (mid ? 6 : 3);
+    // ③ 喉咙：审查（第 7 句）
+    this.stage(this.rv(7, t, b), 0, () => {
+      const cx = W / 2;
+      this.box(cx - throatW / 2 - 6, throatY - 4, throatW + 12, 26, {
+        r: 5, fill: this.sage(0.16), stroke: this.sage(0.85), lw: 1.6
+      });
+      this.txt("审查 · 真伪核实", cx + throatW / 2 + 82, throatY + 9, {
+        size: 14, weight: 600, color: this.sage(0.98), serif: false
+      });
+      this.txt("喉咙还是 1×", cx + throatW / 2 + 82, throatY + 30, { size: 13, color: this.muted(0.92), serif: false });
+    });
+
+    // ④ 卡点消失了吗（第 6 句）—— 一问就破
+    this.stage(this.rv(6, t, b) * (1 - this.rv(7, t, b)), 0, () => {
+      this.txt("卡点消失了吗？", W / 2, throatY + 44, { size: 18, weight: 700, color: this.ink(0.9) });
+    });
+
+    // ⑤ 半成品堆（第 11-12 句）
+    this.stage(this.rv(11, t, b), 0, () => {
+      const n = Math.round(6 + pow * 9);
+      for (let k = 0; k < n; k++) {
+        const row = Math.floor(k / 7);
+        const px = W * 0.30 + (k % 7) * (W * 0.40 / 6);
+        const py = bottomY - 8 - row * 9;
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.4, 0, Math.PI * 2);
+        ctx.fillStyle = this.ink(0.34);
+        ctx.fill();
+      }
+      this.txt("数字半成品 · 一秒一百篇", W / 2, H * 0.905, {
+        size: 14.5, weight: 600, color: this.accent(0.95), serif: false
+      });
+    });
+
+    // ⑥ 产出定义（第 9 句）
+    this.stage(this.rv(9, t, b), 0, () => {
+      this.txt("WIP ≠ 有效产出", W * 0.18, bottomY - 30, {
+        size: 15, weight: 700, color: this.accent(0.95), serif: false
+      });
+    });
+
+    // ⑦ 活人签字（第 13 句）
+    this.stage(this.rv(13, t, b), 0, () => {
+      const bx = W * 0.62, by = throatY - 26;
+      this.line(bx, by + 26, bx + W * 0.24, by + 26, this.ink(0.55), 1.4);
+      this.txt("活人签字", bx + W * 0.12, by + 12, { size: 16, weight: 700, color: this.ink(0.96), serif: false });
+    });
+
+    this.drawFoot("按住画布上下拖 · 连续推高倍率", 0.85);
+  }
+
+  /* ============================================================
+     第 8 章｜第四代防过产媒介：前三把刹车归零，第四根柱子立起来
+     ============================================================ */
+  drawCh08(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const broken = b >= 7;
+    const ropeOn = this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (b >= 13);
+
+    const baseY = H * 0.68;
+    const colW = W * 0.13;
+    const xs = [0.16, 0.36, 0.56, 0.80].map(f => W * f);
+    const pillars = [
+      { name: "空间", sub: "福特 · 空地摆满就停", col: () => this.ochre(1), h: 0.30 },
+      { name: "库存", sub: "大野耐一 · 无卡不生产", col: () => this.sage(1), h: 0.26 },
+      { name: "时间", sub: "高德拉特 · 时间缓冲", col: () => this.accent(1), h: 0.22 },
+      { name: "责任", sub: "活人署名 · 注意力配额", col: () => this.accent(1), h: 0.34 }
+    ];
+
+    // ① 三根旧柱子（第 2-4 句逐个立起）
+    pillars.forEach((p, i) => {
+      if (i === 3) return;
+      const a = this.rv(2 + Math.min(i, 2) - (i === 2 ? 0 : 0), t, b);
+      const collapse = broken ? 1 - this.rv(7, t, b) * 0.82 : 1;
+      const hh = H * p.h * a * collapse;
+      this.stage(a, 0, () => {
+        const x = xs[i] - colW / 2;
+        this.box(x, baseY - hh, colW, hh, { r: 4, fill: p.col() === this.ochre(1) ? this.ochre(0.16) : (i === 1 ? this.sage(0.16) : this.accent(0.14)), stroke: p.col(), lw: 1.5 });
+        this.txt(p.name, xs[i], baseY + 20, { size: 16, weight: 700, color: p.col() });
+        this.txt(p.sub, xs[i], baseY + 40, { size: 12.5, color: this.muted(0.92), serif: false });
+        if (broken) {
+          this.txt("→ 0", xs[i], baseY - hh - 16, { size: 15, weight: 700, color: this.accent(1), serif: false });
+        }
+      });
+    });
+
+    // ② AI 把三类成本砸到 0（第 5-6 句）
+    this.stage(this.rv(5, t, b), 0, () => {
+      this.txt("AI 把知识生产的空间、库存、时间成本 → 0", W / 2, H * 0.135, {
+        size: 14.5, color: this.muted(0.95), serif: false
+      });
+    });
+    this.stage(this.rv(7, t, b), 0, () => {
+      this.txt("前三把刹车，全部失效", W / 2, H * 0.19, { size: 16, weight: 700, color: this.accent(1), serif: false });
+    });
+
+    // ③ 第四根柱子（第 10 句）
+    this.stage(this.rv(10, t, b), 10, () => {
+      const p = pillars[3];
+      const hh = H * p.h;
+      const x = xs[3] - colW / 2;
+      this.box(x, baseY - hh, colW, hh, { r: 4, fill: this.accent(0.18), stroke: this.accent(1), lw: 2 });
+      this.txt(p.name, xs[3], baseY + 20, { size: 17, weight: 700, color: this.accent(1) });
+      this.txt("注意力配额", xs[3], baseY + 40, { size: 12.5, color: this.muted(0.92), serif: false });
+      this.txt("第四代", xs[3], baseY - hh - 18, { size: 15, weight: 700, color: this.accent(1) });
+    });
+
+    // ④ 门槛：没有署名核实，不许进下一道（第 11-12 句）
+    this.stage(this.rv(11, t, b), 0, () => {
+      this.txt("没有活人愿意署名核实的东西", W / 2, H * 0.745, { size: 15, color: this.muted(0.95), serif: false });
+      this.txt("不许放进下一道工序", W / 2, H * 0.795, { size: 16, weight: 700, color: this.accent(0.98) });
+    });
+
+    // ⑤ 绳（第 13 句）
+    this.stage(this.rv(13, t, b), 0, () => {
+      const ctx = this.ctx;
+      const x1 = xs[0], x2 = xs[3];
+      const y = H * 0.335;
+      const sag = ropeOn ? 10 + Math.sin(this.freeTime * 5) * 1.6 : 44;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * (r - len), Math.sin(ang) * (r - len));
-      ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-      ctx.strokeStyle = major ? this.ink(0.55) : this.ink(0.20);
-      ctx.lineWidth = major ? 1.4 : 0.9;
+      ctx.moveTo(x1, y);
+      ctx.quadraticCurveTo((x1 + x2) / 2, y + sag, x2, y);
+      ctx.strokeStyle = this.ochre(0.9);
+      ctx.lineWidth = 2.2;
       ctx.stroke();
-    }
-    ctx.restore();
+      this.txt("放料绳", (x1 + x2) / 2, y + sag * 0.55 + 16, { size: 15, weight: 700, color: this.ochre(0.98), serif: false });
+    });
+    this.stage(this.rv(13, t, b), 0, () => {
+      this.txt("砍掉九成废噪，真话才值千金", W / 2, H * 0.875, { size: 17, weight: 700, color: this.ink(0.96) });
+    });
 
-    // 真实物理阻尼回正磁针（拨动后剧烈摆动再稳稳指北）
-    ctx.save();
-    ctx.translate(cx, compassY);
-    const sway = Math.sin(this.freeTime * 1.4) * 0.032 + this.ch10NeedleAngle;
-    ctx.rotate(sway);
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.78);
-    ctx.lineTo(8, 0);
-    ctx.lineTo(0, 11);
-    ctx.lineTo(-8, 0);
-    ctx.closePath();
-    ctx.fillStyle = this.accent(0.96);
-    ctx.fill();
+    this.drawFoot(ropeOn ? "轻触 · 松开这根绳子" : "轻触 · 为算力洪流绑上放料绳", 0.85);
+  }
 
-    ctx.beginPath();
-    ctx.moveTo(0, r * 0.72);
-    ctx.lineTo(5, 0);
-    ctx.lineTo(-5, 0);
-    ctx.closePath();
-    ctx.fillStyle = this.ink(0.24);
-    ctx.fill();
+  /* ============================================================
+     第 9 章｜把尺子拿回自己手里：三块石碑倒了，三颗原石还在
+     ============================================================ */
+  drawCh09(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const broken = this.manual.ch09Dawn !== null ? this.manual.ch09Dawn : (b >= 8);
+    const baseY = H * 0.60;
+    const stones = [
+      { x: 0.20, h: 0.30, a: "考高分", c: "才有出路" },
+      { x: 0.50, h: 0.34, a: "照死规矩", c: "当标准件" },
+      { x: 0.80, h: 0.30, a: "熬工时", c: "当敬业" }
+    ];
 
-    ctx.beginPath();
-    ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
-    ctx.fillStyle = this.ink(0.92);
-    ctx.fill();
-    ctx.restore();
+    // ① 三块石碑（第 4-6 句）
+    stones.forEach((s, i) => {
+      const a = this.rv(4 + Math.min(i, 2), t, b);
+      const tilt = broken ? (i - 1) * 0.16 : 0;
+      const hh = H * s.h * a;
+      this.stage(a, 0, () => {
+        const ctx = this.ctx;
+        const x = W * s.x;
+        const w = W * 0.20;
+        ctx.save();
+        ctx.translate(x, baseY);
+        ctx.rotate(tilt);
+        this.box(-w / 2, -hh, w, hh, {
+          r: 3,
+          fill: broken ? this.ink(0.06) : this.ink(0.09),
+          stroke: broken ? this.ink(0.28) : this.ink(0.55),
+          lw: 1.4,
+          dash: broken ? [5, 5] : undefined
+        });
+        this.txt(s.a, 0, -hh * 0.58, { size: 15, weight: 700, color: broken ? this.ink(0.4) : this.ink(0.9) });
+        this.txt(s.c, 0, -hh * 0.40, { size: 14, color: broken ? this.ink(0.3) : this.muted(0.95) });
+        ctx.restore();
+      });
+    });
 
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `700 14px "Songti SC", serif`;
-    ctx.fillStyle = this.accent(0.96);
-    ctx.fillText("人何为人", cx, compassY - r - 18);
+    // ② 底座前提（第 7 句）
+    this.stage(this.rv(7, t, b), 0, () => {
+      this.txt("脚下那句：标准答案很稀缺", W / 2, baseY + 26, {
+        size: 15, weight: 600, color: this.ochre(0.98), serif: false
+      });
+    });
 
-    // 朱砂方印
-    const stamped = this.manual.ch10Stamped || t >= 33.0;
-    const sealY = H * 0.67;
-    const sealSize = 56;
-    if (stamped) {
-      this.roundRectPath(cx - sealSize / 2, sealY - sealSize / 2, sealSize, sealSize, 6);
-      ctx.fillStyle = this.accent(0.95);
-      ctx.fill();
-      ctx.strokeStyle = "#f5efe4";
-      ctx.lineWidth = 1.2;
-      this.roundRectPath(cx - sealSize / 2 + 4, sealY - sealSize / 2 + 4, sealSize - 8, sealSize - 8, 3);
+    // ③ 被机器抽空（第 8 句）
+    this.stage(this.rv(8, t, b), 0, () => {
+      this.txt("被机器彻底抽空了", W / 2, baseY + 50, { size: 15, color: this.accent(0.95), serif: false });
+    });
+
+    // ④ 鲁迅（第 10 句）
+    this.stage(this.rv(10, t, b), 0, () => {
+      this.txt("从来如此，就对吗？", W / 2, H * 0.155, { size: 22, weight: 700, color: this.ink(0.96) });
+    });
+
+    // ⑤ 三颗原石（第 12-13 句）
+    const gems = ["提真问题", "拿肉身认账", "自己定义什么叫好"];
+    gems.forEach((g, i) => {
+      const a = this.rv(12 + (i === 2 ? 1 : 0), t, b);
+      this.stage(a, 8, () => {
+        const x = W * (0.20 + i * 0.30);
+        const y = H * 0.795;
+        const ctx = this.ctx;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 13);
+        ctx.lineTo(x + 12, y);
+        ctx.lineTo(x, y + 13);
+        ctx.lineTo(x - 12, y);
+        ctx.closePath();
+        ctx.fillStyle = this.accent(0.18);
+        ctx.strokeStyle = this.accent(0.9);
+        ctx.lineWidth = 1.6;
+        ctx.fill();
+        ctx.stroke();
+        this.txt(g, x, y + 30, { size: 14, weight: 700, color: this.accent(0.98), serif: false });
+      });
+    });
+
+    this.drawFoot(broken ? "轻触石碑 · 把石头扶回去" : "轻触石碑 · 敲碎它", 0.85);
+  }
+
+  /* ============================================================
+     第 10 章｜留住最后一个卡点：锁变成方向盘
+     ============================================================ */
+  drawCh10(t) {
+    const W = this.W, H = this.H;
+    const b = this.beatAt(t);
+    const stamped = this.manual.ch10Stamped || b >= 10;
+    const cx = W / 2, cy = H * 0.42;
+    const R = Math.min(W * 0.20, H * 0.20);
+
+    // ① 罗盘
+    this.stage(this.rv(1, t, b), 0, () => {
+      const ctx = this.ctx;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = this.ink(0.42);
+      ctx.lineWidth = 1.6;
       ctx.stroke();
-      ctx.font = `700 15.5px "Songti SC", serif`;
-      ctx.fillStyle = "#f5efe4";
-      ctx.fillText("脉动", cx, sealY - 9);
-      ctx.fillText("无休", cx, sealY + 10);
-    } else {
-      this.roundRectPath(cx - sealSize / 2, sealY - sealSize / 2, sealSize, sealSize, 6);
-      ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = this.accent(0.45);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.82, 0, Math.PI * 2);
+      ctx.strokeStyle = this.ink(0.18);
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 6]);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.font = `500 11.5px "Songti SC", serif`;
-      ctx.fillStyle = this.muted(0.85);
-      ctx.fillText("待落印", cx, sealY);
-    }
-
-    const mottos = ["不借别人的尺子", "只签自己认账的字", "握紧活人方向盘"];
-    ctx.font = `700 16px "Songti SC", serif`;
-    ctx.fillStyle = this.ink(0.92);
-    ctx.fillText(mottos[this.manual.ch10MottoIdx], cx, H * 0.82);
-    ctx.restore();
-
-    this.drawHintFoot("轻触拨动罗盘磁针 · 落印并切换主权铭文");
-  }
-
-  /* ================= 主物理积分与渲染循环 ================= */
-  render(dt, voiceTime) {
-    this.freeTime += dt;
-    this.voiceTime = voiceTime;
-    this.morphT = Math.min(1, this.morphT + dt / 0.72);
-    this.syncThemeMode(voiceTime);
-
-    // 物理阻尼衰减更新
-    this.manual.ch01RollAnim = Math.max(0, this.manual.ch01RollAnim - dt * 2.6);
-    this.ch02StringPluck *= Math.pow(0.08, dt);
-
-    // 第 8 章弹性放料弦弹簧振子（粒子不断敲打产生微震）
-    const ropeTargetSag = (this.manual.ch08RopeOn !== null ? this.manual.ch08RopeOn : (voiceTime >= 29.0)) ? 6 + Math.sin(this.freeTime * 7) * 2.2 : 0;
-    this.ch08RopeVel += (ropeTargetSag - this.ch08RopeSag) * 140 * dt;
-    this.ch08RopeVel *= Math.pow(0.05, dt);
-    this.ch08RopeSag += this.ch08RopeVel * dt;
-
-    // 第 10 章罗盘磁针真实阻尼回正弹簧
-    this.ch10NeedleVel += (0 - this.ch10NeedleAngle) * 32 * dt;
-    this.ch10NeedleVel *= Math.pow(0.12, dt);
-    this.ch10NeedleAngle += this.ch10NeedleVel * dt;
-
-    // 纸墨过渡 + 圆形光学墨晕扩散波
-    if (this.ripple.active) {
-      this.ripple.r += this.ripple.maxR * dt * 1.45;
-      if (this.ripple.r >= this.ripple.maxR) {
-        this.ripple.active = false;
-        this.inkMix = this.targetInkMix;
-      } else {
-        this.inkMix = this.lerp(this.inkMix, this.targetInkMix, Math.min(1, dt * 8));
+      for (let k = 0; k < 4; k++) {
+        const a = (k / 4) * Math.PI * 2 - Math.PI / 2;
+        this.line(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86,
+                  cx + Math.cos(a) * R, cy + Math.sin(a) * R, this.ink(0.34), 1.2);
       }
-    } else {
-      this.inkMix += (this.targetInkMix - this.inkMix) * Math.min(1, dt * 7);
-    }
-
-    // 推进全宇宙 220 颗活粒子
-    this.stepSwarm(dt, voiceTime);
-
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.setTransform(this.dpr * this.S, 0, 0, this.dpr * this.S, 0, 0);
-    ctx.clearRect(0, 0, this.W, this.H);
-
-    // 圆形光学墨晕 / 晨曦扩散波渲染
-    if (this.ripple.active) {
-      ctx.save();
+      // 指针
+      const ang = -Math.PI / 2 + Math.sin(this.freeTime * 0.6) * 0.16;
       ctx.beginPath();
-      ctx.arc(this.ripple.cx, this.ripple.cy, this.ripple.r, 0, Math.PI * 2);
-      ctx.fillStyle = this.ripple.toInk > 0.5 ? "rgba(21, 19, 17, 0.92)" : "rgba(245, 239, 228, 0.92)";
+      ctx.moveTo(cx + Math.cos(ang) * R * 0.66, cy + Math.sin(ang) * R * 0.66);
+      ctx.lineTo(cx + Math.cos(ang + 2.3) * R * 0.2, cy + Math.sin(ang + 2.3) * R * 0.2);
+      ctx.lineTo(cx + Math.cos(ang - 2.3) * R * 0.2, cy + Math.sin(ang - 2.3) * R * 0.2);
+      ctx.closePath();
+      ctx.fillStyle = this.accent(0.95);
       ctx.fill();
-      ctx.strokeStyle = this.accent(0.55);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = this.ink(0.85);
+      ctx.fill();
+    });
+
+    // ② 退出瓶颈名单（第 3 句）
+    this.stage(this.rv(3, t, b), 0, () => {
+      this.txt("人类：已退出「做得快」的瓶颈名单", W / 2, H * 0.155, {
+        size: 15, weight: 600, color: this.sage(0.98), serif: false
+      });
+    });
+
+    // ③ 旧比赛散场（第 5 句）
+    this.stage(this.rv(4, t, b), 0, () => {
+      this.txt("比谁更像标准零件的旧比赛，散场了", W / 2, H * 0.195, {
+        size: 14.5, color: this.muted(0.95), serif: false
+      });
+    });
+
+    // ④ 没有舵的船（第 7 句）
+    this.stage(this.rv(7, t, b), 0, () => {
+      this.txt("没有卡点的船，根本没有舵", W / 2, cy + R + 42, {
+        size: 16, weight: 700, color: this.accent(0.98)
+      });
+    });
+
+    // ⑤ 算力洪流（第 8 句）
+    this.stage(this.rv(8, t, b), 0, () => {
+      const ctx = this.ctx;
+      for (let k = 0; k < 12; k++) {
+        const px = W * 0.10 + k * (W * 0.80 / 11);
+        const yy = H * 0.70 + ((this.freeTime * 60 + k * 23) % 26);
+        ctx.beginPath();
+        ctx.moveTo(px, yy);
+        ctx.lineTo(px, yy + 12);
+        ctx.strokeStyle = this.ink(0.18);
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      this.txt("能标准化的，交给算力洪流", W * 0.5, H * 0.735, { size: 14.5, color: this.muted(0.95), serif: false });
+    });
+
+    // ⑥ 人何为人（第 9-10 句）
+    this.stage(this.rv(9, t, b), 0, () => {
+      this.txt("人何为人", cx, cy - 2, {
+        size: Math.min(30, R * 0.86), weight: 700, color: this.ink(0.96)
+      });
+      this.txt("最后一个卡点", cx, cy + R * 0.52, { size: 14, color: this.accent(0.95), serif: false });
+    });
+
+    // ⑦ 落印（第 10 句）
+    if (stamped) {
+      const a = this.rv(10, t, b);
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(cx + R * 0.78, cy - R * 0.72);
+      ctx.rotate(-0.06);
+      ctx.globalAlpha = this.clamp(0.85 * a, 0, 1);
+      ctx.strokeStyle = this.accent(1);
       ctx.lineWidth = 2;
+      this.rr(-26, -26, 52, 52, 4);
       ctx.stroke();
+      this.txt("脉动", 0, -8, { size: 13, weight: 700, color: this.accent(1) });
+      this.txt("无休", 0, 10, { size: 13, weight: 700, color: this.accent(1) });
       ctx.restore();
     }
 
-    // 宣纸 / 松烟墨微粒底纹
+    // ⑧ 锁 → 方向盘（第 11-12 句）
+    this.stage(this.rv(11, t, b), 0, () => {
+      const y = H * 0.855;
+      const lx = W * 0.26, wx = W * 0.72;
+      // 锁
+      const ctx = this.ctx;
+      ctx.beginPath();
+      ctx.arc(lx, y - 14, 9, Math.PI, 0);
+      ctx.strokeStyle = this.ink(0.42);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      this.box(lx - 13, y - 8, 26, 20, { r: 3, fill: this.ink(0.08), stroke: this.ink(0.42) });
+      this.txt("锁", lx, y + 32, { size: 13, color: this.muted(0.95), serif: false });
+      // 箭头
+      this.arrow(lx + 26, y, wx - 32, y, this.accent(0.8), 1.6, 7);
+      // 方向盘
+      ctx.beginPath();
+      ctx.arc(wx, y, 17, 0, Math.PI * 2);
+      ctx.strokeStyle = this.accent(0.9);
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      this.line(wx - 17, y, wx + 17, y, this.accent(0.9), 2.4);
+      this.line(wx, y + 3, wx, y + 17, this.accent(0.9), 2.4);
+      this.txt("方向盘", wx, y + 32, { size: 13, weight: 600, color: this.accent(0.98), serif: false });
+    });
+
+    this.drawFoot(stamped ? "轻触罗盘 · 换一句座右铭" : "轻触罗盘 · 落下你的印", 0.85);
+  }
+
+  /* ============================================================
+     渲染主循环
+     ============================================================ */
+  render(dt, voiceTime) {
+    this.voiceTime = voiceTime;
+    this.freeTime += dt;
+    if (this.morphT < 1) this.morphT = this.clamp(this.morphT + dt / 0.62, 0, 1);
+
+    // 墨/纸过渡
+    this.inkMix += (this.targetInkMix - this.inkMix) * Math.min(1, dt * 7);
+    if (this.ripple.active) {
+      this.ripple.r += dt * 900;
+      if (this.ripple.r > this.ripple.maxR) this.ripple.active = false;
+    }
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.setTransform(this.dpr * this.S, 0, 0, this.dpr * this.S, this.offX * this.dpr, 0);
+    ctx.clearRect(-this.offX / this.S - 2, 0, this.W + (this.offX * 2) / this.S + 4, this.H);
+
+    // 纸纹（设备像素空间，不跟场景放大）
     const pat = ctx.createPattern(this.grainCanvas, "repeat");
     if (pat) {
-      // 纸纹铺在设备像素空间，不跟着场景放大，否则大屏上会变成一片粗砂
       ctx.save();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.globalAlpha = this.inkMix > 0.5 ? 0.32 : 0.62;
+      ctx.globalAlpha = this.inkMix > 0.5 ? 0.30 : 0.55;
       ctx.fillStyle = pat;
       ctx.fillRect(0, 0, this.cssW, this.cssH);
       ctx.restore();
     }
 
-    ctx.globalAlpha = 1;
-    const fns = [
-      this.drawCh01, this.drawCh02, this.drawCh03, this.drawCh04, this.drawCh05,
-      this.drawCh06, this.drawCh07, this.drawCh08, this.drawCh09, this.drawCh10
-    ];
+    // 跨章墨晕
+    if (this.ripple.active) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(this.ripple.cx, this.ripple.cy, this.ripple.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.ripple.toInk > 0.5 ? "rgba(21,19,17,0.90)" : "rgba(245,239,228,0.90)";
+      ctx.fill();
+      ctx.strokeStyle = this.accent(0.5);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 背景尘埃
+    ctx.save();
+    for (const d of this.dust) {
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      if (d.y < -0.02) { d.y = 1.02; d.x = Math.random(); }
+      if (d.x < -0.02) d.x = 1.02;
+      if (d.x > 1.02) d.x = -0.02;
+      ctx.beginPath();
+      ctx.arc(d.x * this.W, d.y * this.H, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = this.ink(d.a);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 场景本体（跨章淡入）
+    ctx.save();
+    ctx.globalAlpha = 0.18 + 0.82 * this.ease(this.morphT);
+    const fns = [this.drawCh01, this.drawCh02, this.drawCh03, this.drawCh04, this.drawCh05,
+                 this.drawCh06, this.drawCh07, this.drawCh08, this.drawCh09, this.drawCh10];
     const fn = fns[this.chIdx];
     if (fn) fn.call(this, voiceTime);
+    ctx.restore();
 
     ctx.restore();
   }
@@ -3877,6 +3627,9 @@ class HumanistStage {
     const capText = findCaption(ch, localT);
     if (captionEl.textContent !== capText) {
       captionEl.textContent = capText;
+      captionEl.classList.remove("cap-in");
+      void captionEl.offsetWidth;
+      captionEl.classList.add("cap-in");
     }
 
     const chRatio = Math.min(1, Math.max(0, localT / Math.max(0.5, ch.dur)));
@@ -4018,7 +3771,7 @@ class HumanistStage {
   // 画布坐标 → 场景逻辑坐标（大屏上场景是放大后的，得除回去）
   function toScene(clientX, clientY, rect) {
     const k = stage.S || 1;
-    return [(clientX - rect.left) / k, (clientY - rect.top) / k];
+    return [(clientX - rect.left - (stage.offX || 0)) / k, (clientY - rect.top) / k];
   }
 
   canvas.addEventListener("pointerdown", (e) => {
