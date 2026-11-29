@@ -210,7 +210,10 @@ html, body {
 
 #stage-canvas {
   width: 100%;
-  flex: 1 1 auto;
+  /* flex-basis 归零：画布高度完全由容器决定，不被 canvas 自身像素比撑住，
+     否则进出演讲模式时会卡在旧高度上 */
+  flex: 1 1 0;
+  min-height: 0;
   display: block;
   touch-action: none;
 }
@@ -872,6 +875,62 @@ html, body {
   }
 }
 
+
+/* ============================================================
+   演讲模式（按「演讲」或 F 进入）：只剩标题与画布，播控压成一条细线
+   ============================================================ */
+.talk-only { display: none; }
+@media (min-width: 900px) {
+  .talk-only { display: inline-block; }
+}
+
+.talk-help {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 30;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  white-space: nowrap;
+}
+.phone-shell[data-talk="1"] .talk-help.show { opacity: 1; }
+
+.phone-shell[data-talk="1"] .mast-actions .text-action:not(#btn-talk) { display: none; }
+.phone-shell[data-talk="1"] .ch-hint { display: none; }
+
+.phone-shell[data-talk="1"] .voice-footer {
+  padding-top: 6px;
+  padding-bottom: 10px;
+  gap: 2px;
+}
+
+.phone-shell[data-talk="1"] .caption-box { min-height: 0; }
+
+.phone-shell[data-talk="1"] .transport-row { display: none; }
+
+.phone-shell[data-talk="1"] .scrub-track { height: 18px; }
+.phone-shell[data-talk="1"] .scrub-thumb {
+  width: 9px;
+  height: 9px;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.phone-shell[data-talk="1"] .scrub-time { display: none; }
+.phone-shell[data-talk="1"] #btn-talk {
+  opacity: 0.38;
+  transition: opacity 0.25s ease;
+}
+.phone-shell[data-talk="1"] #btn-talk:hover { opacity: 1; }
+
+@media (min-width: 900px) {
+  .phone-shell[data-talk="1"] .voice-footer { padding: 10px 52px 12px; }
+  .phone-shell[data-talk="1"] .talk-help { bottom: 64px; }
+}
+
   </style>
 </head>
 <body>
@@ -931,6 +990,7 @@ html, body {
         <div class="mast-actions">
           <button class="text-action active" id="btn-mute" type="button">声音 开</button>
           <button class="text-action" id="btn-toc" type="button">目录</button>
+          <button class="text-action talk-only" id="btn-talk" type="button">演讲</button>
         </div>
       </header>
 
@@ -943,6 +1003,8 @@ html, body {
       <section class="stage-wrap" id="stage-wrap">
         <canvas id="stage-canvas"></canvas>
       </section>
+
+      <div class="talk-help" id="talk-help">← → 翻章 · 空格 播放 · Esc 退出演讲</div>
 
       <footer class="voice-footer" id="voice-footer">
         <div class="caption-box">
@@ -3260,18 +3322,19 @@ class HumanistStage {
         this.line(cx + Math.cos(a) * R * 0.86, cy + Math.sin(a) * R * 0.86,
                   cx + Math.cos(a) * R, cy + Math.sin(a) * R, this.ink(0.34), 1.2);
       }
-      // 指针
+      // 指针：正文一上场就退到背后，别抢阅读
+      const needleA = b >= 9 ? 0.16 : 0.95;
       const ang = -Math.PI / 2 + Math.sin(this.freeTime * 0.6) * 0.16;
       ctx.beginPath();
       ctx.moveTo(cx + Math.cos(ang) * R * 0.66, cy + Math.sin(ang) * R * 0.66);
       ctx.lineTo(cx + Math.cos(ang + 2.3) * R * 0.2, cy + Math.sin(ang + 2.3) * R * 0.2);
       ctx.lineTo(cx + Math.cos(ang - 2.3) * R * 0.2, cy + Math.sin(ang - 2.3) * R * 0.2);
       ctx.closePath();
-      ctx.fillStyle = this.accent(0.95);
+      ctx.fillStyle = this.accent(needleA);
       ctx.fill();
       ctx.beginPath();
       ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.fillStyle = this.ink(0.85);
+      ctx.fillStyle = this.ink(needleA * 0.9);
       ctx.fill();
     });
 
@@ -3291,8 +3354,8 @@ class HumanistStage {
 
     // ④ 没有舵的船（第 7 句）
     this.stage(this.rv(7, t, b), 0, () => {
-      this.txt("没有卡点的船，根本没有舵", W / 2, cy + R + 42, {
-        size: 16, weight: 700, color: this.accent(0.98)
+      this.txt("没有卡点的船，根本没有舵", W / 2, cy + R + 48, {
+        size: 15, weight: 700, color: this.accent(0.92)
       });
     });
 
@@ -3312,12 +3375,24 @@ class HumanistStage {
       this.txt("能标准化的，交给算力洪流", W * 0.5, H * 0.735, { size: 14.5, color: this.muted(0.95), serif: false });
     });
 
-    // ⑥ 人何为人（第 9-10 句）
+    // ⑥ 人何为人（第 9-10 句）——竖排两行，右列「人」左列「何为人」，跟着口播那个停顿
     this.stage(this.rv(9, t, b), 0, () => {
-      this.txt("人何为人", cx, cy - 2, {
-        size: Math.min(30, R * 0.86), weight: 700, color: this.ink(0.96)
+      // 横排两行：第一行「人何」、第二行「为人」，从上往下读就是「人何为人」，
+      // 不做竖排，避免 2×2 摆法被横着读成「人为何人」
+      const fs = Math.min(40, R * 0.46);
+      const lh = fs * 1.22;
+      const lines = ["人何", "为人"];
+      const blockH = (lines.length - 1) * lh + fs;
+      const y0 = cy - blockH / 2 + fs / 2;
+      // 字块底下垫一层纸色圆盘，把指针与虚线环遮掉，保证字干净
+      const ctx = this.ctx;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.78, 0, Math.PI * 2);
+      ctx.fillStyle = this.paper(0.94);
+      ctx.fill();
+      lines.forEach((ln, i) => {
+        this.txt(ln, cx, y0 + i * lh, { size: fs, weight: 700, color: this.ink(0.98) });
       });
-      this.txt("最后一个卡点", cx, cy + R * 0.52, { size: 14, color: this.accent(0.95), serif: false });
     });
 
     // ⑦ 落印（第 10 句）
@@ -3722,6 +3797,41 @@ class HumanistStage {
     else jumpToChapter(0, isPlaying);
   });
 
+  /* ---------------- 演讲模式：只剩标题与画布，播控压成一条细线 ---------------- */
+  const btnTalk = document.getElementById("btn-talk");
+  const talkHelp = document.getElementById("talk-help");
+  let talkTimer = null;
+
+  function inTalk() { return shellEl.dataset.talk === "1"; }
+
+  function setTalk(on) {
+    if (on && window.innerWidth < 900) return;
+    if (on) shellEl.dataset.talk = "1";
+    else delete shellEl.dataset.talk;
+    if (btnTalk) btnTalk.textContent = on ? "退出" : "演讲";
+    if (talkHelp) {
+      talkHelp.classList.toggle("show", on);
+      clearTimeout(talkTimer);
+      if (on) talkTimer = setTimeout(() => talkHelp.classList.remove("show"), 4200);
+    }
+    try {
+      if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    } catch (_) {}
+    setTimeout(() => { if (stage && stage.measure) stage.measure(); }, 120);
+  }
+
+  if (btnTalk) {
+    btnTalk.addEventListener("click", () => { sfx.tap(360); setTalk(!inTalk()); });
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && inTalk()) setTalk(false);
+  });
+
   btnToc.addEventListener("click", () => tocDrawer.classList.add("open"));
   btnCloseToc.addEventListener("click", () => tocDrawer.classList.remove("open"));
 
@@ -3844,6 +3954,10 @@ class HumanistStage {
     } else if (e.key === " ") {
       e.preventDefault();
       btnPlay.click();
+    } else if (e.key === "Escape") {
+      if (inTalk()) setTalk(false);
+    } else if (e.key === "f" || e.key === "F") {
+      setTalk(!inTalk());
     }
   });
 
