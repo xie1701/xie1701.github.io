@@ -920,15 +920,13 @@ html, body {
   box-shadow: 0 0 0 2px var(--accent-soft);
 }
 .phone-shell[data-talk="1"] .scrub-time { display: none; }
-.phone-shell[data-talk="1"] #btn-talk {
-  opacity: 0.38;
-  transition: opacity 0.25s ease;
-}
-.phone-shell[data-talk="1"] #btn-talk:hover { opacity: 1; }
+/* 上台时屏幕上不该出现任何按钮；退出靠 Esc，提示条会在鼠标一动时再浮出来 */
+.phone-shell[data-talk="1"] #btn-talk { display: none; }
 
 @media (min-width: 900px) {
-  .phone-shell[data-talk="1"] .voice-footer { padding: 10px 52px 12px; }
-  .phone-shell[data-talk="1"] .talk-help { bottom: 64px; }
+  /* 底部留 30px 安全边，投影仪过扫描切不掉字幕 */
+  .phone-shell[data-talk="1"] .voice-footer { padding: 8px 52px 30px; }
+  .phone-shell[data-talk="1"] .talk-help { bottom: 82px; }
 }
 
   </style>
@@ -3810,9 +3808,9 @@ class HumanistStage {
     else delete shellEl.dataset.talk;
     if (btnTalk) btnTalk.textContent = on ? "退出" : "演讲";
     if (talkHelp) {
-      talkHelp.classList.toggle("show", on);
       clearTimeout(talkTimer);
-      if (on) talkTimer = setTimeout(() => talkHelp.classList.remove("show"), 4200);
+      talkHelp.classList.remove("show");
+      if (on) window.__flashTalkHelp(6000);
     }
     try {
       if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -3827,6 +3825,21 @@ class HumanistStage {
   if (btnTalk) {
     btnTalk.addEventListener("click", () => { sfx.tap(360); setTalk(!inTalk()); });
   }
+
+  // 提示条：进演讲模式亮 6 秒；之后鼠标一动、且距上次提示超过 15 秒，再浮一次
+  let lastHelpAt = 0;
+  function flashHelp(ms) {
+    if (!talkHelp) return;
+    lastHelpAt = Date.now();
+    talkHelp.classList.add("show");
+    clearTimeout(talkTimer);
+    talkTimer = setTimeout(() => talkHelp.classList.remove("show"), ms);
+  }
+  window.__flashTalkHelp = flashHelp;
+  window.addEventListener("mousemove", () => {
+    if (!inTalk()) return;
+    if (Date.now() - lastHelpAt > 15000) flashHelp(2600);
+  }, { passive: true });
 
   document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement && inTalk()) setTalk(false);
