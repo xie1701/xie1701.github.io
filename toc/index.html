@@ -913,20 +913,20 @@ html, body {
 
 .phone-shell[data-talk="1"] .transport-row { display: none; }
 
-.phone-shell[data-talk="1"] .scrub-track { height: 18px; }
-.phone-shell[data-talk="1"] .scrub-thumb {
-  width: 9px;
-  height: 9px;
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
+.phone-shell[data-talk="1"] .scrub-track { height: 16px; }
+.phone-shell[data-talk="1"] .scrub-rail { height: 1.5px; }
+/* 台上不留任何圆点：滑块平时藏起来，鼠标移上来才出现 */
+.phone-shell[data-talk="1"] .scrub-thumb { opacity: 0; transition: opacity 0.2s ease; }
+.phone-shell[data-talk="1"] .scrub-track:hover .scrub-thumb,
+.phone-shell[data-talk="1"] .scrub-track.dragging .scrub-thumb { opacity: 1; }
 .phone-shell[data-talk="1"] .scrub-time { display: none; }
 /* 上台时屏幕上不该出现任何按钮；退出靠 Esc，提示条会在鼠标一动时再浮出来 */
 .phone-shell[data-talk="1"] #btn-talk { display: none; }
 
 @media (min-width: 900px) {
-  /* 底部留 30px 安全边，投影仪过扫描切不掉字幕 */
-  .phone-shell[data-talk="1"] .voice-footer { padding: 8px 52px 30px; }
-  .phone-shell[data-talk="1"] .talk-help { bottom: 82px; }
+  /* 底部让出 44px 安全边，投影仪过扫描切不掉字幕 */
+  .phone-shell[data-talk="1"] .voice-footer { padding: 8px 52px 44px; }
+  .phone-shell[data-talk="1"] .talk-help { bottom: 96px; }
 }
 
   </style>
