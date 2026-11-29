@@ -42,9 +42,9 @@
 .phone-shell[data-mode="ink"] {
   --paper-bg: #151311;
   --paper-elev: rgba(21, 19, 17, 0.97);
-  --ink-primary: #f5efe4;
-  --ink-secondary: #e2dacd;
-  --ink-muted: #c6bcb0;
+  --ink-primary: #fbf6ec;
+  --ink-secondary: #ece4d6;
+  --ink-muted: #cfc5b8;
   --rule: rgba(245, 239, 228, 0.18);
   --accent: #ea6640;
   --accent-soft: rgba(234, 102, 64, 0.22);
@@ -595,6 +595,257 @@ html, body {
   font-weight: 600;
 }
 
+/* 一章一句「这里能动」提示：手机端收藏起来（保持极简与既有版式），宽屏讲台版才露出 */
+.ch-hint {
+  display: none;
+}
+
+/* ============================================================
+   宽屏 / 桌面讲台版（≥900px）
+   不再是「手机壳」：整块屏幕摊开，左栏是讲者要看的东西，
+   右侧是摊得开的画布，底部通栏字幕——投到会议室大屏上后排也读得清。
+   ============================================================ */
+@media (min-width: 900px) {
+  html, body {
+    background: var(--paper-bg);
+  }
+
+  .outer-wrap {
+    display: block;
+    height: 100dvh;
+  }
+
+  .phone-shell {
+    width: 100vw;
+    height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: clamp(330px, 26vw, 470px) 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "progress progress"
+      "mast     stage"
+      "title    stage"
+      "footer   footer";
+  }
+
+  .progress-track {
+    grid-area: progress;
+    height: 3px;
+  }
+
+  /* 左栏天头 */
+  .masthead {
+    grid-area: mast;
+    padding: 34px 52px 0;
+  }
+  .ch-mark {
+    font-size: 14px;
+    letter-spacing: 0.16em;
+  }
+  .mast-actions {
+    gap: 22px;
+  }
+  .text-action {
+    font-size: 14.5px;
+  }
+
+  /* 左栏大标题 */
+  .title-zone {
+    grid-area: title;
+    align-self: start;
+    padding: 28px 52px 0;
+  }
+  .ch-rubric {
+    font-size: 13.5px;
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+  }
+  .ch-headline {
+    font-size: clamp(38px, 3.2vw, 60px);
+    line-height: 1.14;
+    letter-spacing: 0.01em;
+  }
+  .ch-hint {
+    display: block;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    max-width: 22em;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+  }
+
+  /* 右栏舞台：撑满剩余空间，无框无卡片，纸纹与页面连成一片；
+     留一圈安全边距——投影仪普遍过扫描，贴边的线条会被吃掉 */
+  .stage-wrap {
+    grid-area: stage;
+    min-height: 0;
+    align-self: stretch;
+    padding: 14px 46px 10px 26px;
+  }
+
+  /* 底部通栏字幕 + 进度 + 播控 */
+  .voice-footer {
+    grid-area: footer;
+    padding: 18px 52px 44px;
+    gap: 12px;
+    align-items: center;
+  }
+  .caption-box,
+  .scrub-row,
+  .transport-row {
+    width: min(1180px, 100%);
+  }
+  .caption-box {
+    min-height: 56px;
+  }
+  .live-caption {
+    font-size: clamp(24px, 2.25vw, 46px);
+    font-weight: 500;
+    line-height: 1.44;
+    letter-spacing: 0.015em;
+  }
+  .scrub-row {
+    gap: 14px;
+  }
+  .scrub-time {
+    font-size: 13px;
+    min-width: 44px;
+  }
+  .scrub-track {
+    height: 32px;
+  }
+  .scrub-thumb {
+    width: 13px;
+    height: 13px;
+  }
+  .transport-row {
+    grid-template-columns: 104px 72px 1fr 72px 104px;
+    gap: 14px;
+  }
+  .step-link {
+    font-size: 16px;
+    min-height: 56px;
+  }
+  .step-link.mini {
+    font-size: 15px;
+    min-height: 48px;
+  }
+  .play-pill {
+    min-height: 56px;
+    font-size: 17px;
+    padding: 0 44px;
+  }
+  .play-dot {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* 扉页：横排一本书，不再是竖着的一屏 */
+  .cover-sheet {
+    display: grid;
+    grid-template-columns: 1.3fr 0.7fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "ctop ctop"
+      "cmid cemb"
+      "cbot cbot";
+    align-items: center;
+    column-gap: 5vw;
+    padding: 5vh 6vw;
+  }
+  .cover-top {
+    grid-area: ctop;
+    align-self: start;
+    font-size: 14px;
+    letter-spacing: 0.16em;
+  }
+  .cover-seal {
+    font-size: 13px;
+    padding: 4px 11px;
+  }
+  .cover-center {
+    grid-area: cmid;
+    align-self: center;
+    gap: 26px;
+    max-width: 17em;
+  }
+  .cover-kicker {
+    font-size: 14px;
+    letter-spacing: 0.14em;
+  }
+  .cover-title {
+    font-size: clamp(64px, 6.2vw, 132px);
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+  }
+  .cover-sub {
+    font-size: clamp(15px, 1.15vw, 21px);
+    line-height: 1.9;
+  }
+  .cover-emblem {
+    grid-area: cemb;
+    align-self: center;
+  }
+  .cover-emblem svg {
+    width: clamp(220px, 19vw, 340px);
+    height: auto;
+  }
+  .cover-bottom {
+    grid-area: cbot;
+    align-self: end;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 30px;
+  }
+  .cover-meta {
+    margin-bottom: 0;
+    font-size: 16px;
+    letter-spacing: 0.04em;
+  }
+  .cover-cta {
+    padding: 16px 40px;
+    font-size: 16.5px;
+  }
+  .cover-quiet {
+    font-size: 15.5px;
+    padding: 10px 0;
+  }
+
+  /* 目录抽屉：从右侧滑出的书签板 */
+  .toc-drawer {
+    left: auto;
+    right: 0;
+    width: min(480px, 44vw);
+    padding: 30px 34px 26px;
+    box-shadow: -30px 0 84px rgba(24, 21, 18, 0.22);
+    transform: translateX(26px);
+    transition: opacity 0.26s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+  }
+  .toc-drawer.open {
+    transform: translateX(0);
+  }
+  .toc-head {
+    font-size: 17px;
+    padding-bottom: 16px;
+  }
+  .toc-item {
+    padding: 17px 6px;
+  }
+  .toc-name {
+    font-size: 16px;
+  }
+  .toc-num, .toc-dur {
+    font-size: 13px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -660,6 +911,7 @@ html, body {
       <section class="title-zone" id="title-zone">
         <div class="ch-rubric" id="ch-rubric">第 一 章</div>
         <h2 class="ch-headline" id="ch-headline">满负荷的陷阱</h2>
+        <p class="ch-hint" id="ch-hint"></p>
       </section>
 
       <section class="stage-wrap" id="stage-wrap">
@@ -1683,6 +1935,9 @@ class HumanistStage {
 
     this.W = 390;
     this.H = 440;
+    this.S = 1;
+    this.cssW = 390;
+    this.cssH = 440;
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
 
     this.chIdx = 0;
@@ -1773,11 +2028,20 @@ class HumanistStage {
 
   measure() {
     const rect = this.canvas.getBoundingClientRect();
-    this.W = Math.max(300, rect.width || 390);
-    this.H = Math.max(215, rect.height || 420);
+    const cssW = Math.max(300, rect.width || 390);
+    const cssH = Math.max(215, rect.height || 420);
+
+    // 场景缩放：大屏上保持「逻辑短边 ≈ 440」的构图比例，再整体放大到真实像素，
+    // 这样 1750 行按固定像素画的细节在大屏上照样有力，而不是被拉成一层薄薄的线。
+    this.S = Math.min(2.6, Math.max(1, Math.min(cssW, cssH) / 405));
+    this.W = cssW / this.S;
+    this.H = cssH / this.S;
+    this.cssW = cssW;
+    this.cssH = cssH;
+
     this.dpr = Math.min(window.devicePixelRatio || 1, 3);
-    this.canvas.width = Math.round(this.W * this.dpr);
-    this.canvas.height = Math.round(this.H * this.dpr);
+    this.canvas.width = Math.round(cssW * this.dpr);
+    this.canvas.height = Math.round(cssH * this.dpr);
   }
 
   clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
@@ -3383,7 +3647,7 @@ class HumanistStage {
 
     const ctx = this.ctx;
     ctx.save();
-    ctx.scale(this.dpr, this.dpr);
+    ctx.setTransform(this.dpr * this.S, 0, 0, this.dpr * this.S, 0, 0);
     ctx.clearRect(0, 0, this.W, this.H);
 
     // 圆形光学墨晕 / 晨曦扩散波渲染
@@ -3402,9 +3666,13 @@ class HumanistStage {
     // 宣纸 / 松烟墨微粒底纹
     const pat = ctx.createPattern(this.grainCanvas, "repeat");
     if (pat) {
+      // 纸纹铺在设备像素空间，不跟着场景放大，否则大屏上会变成一片粗砂
+      ctx.save();
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.globalAlpha = this.inkMix > 0.5 ? 0.32 : 0.62;
       ctx.fillStyle = pat;
-      ctx.fillRect(0, 0, this.W, this.H);
+      ctx.fillRect(0, 0, this.cssW, this.cssH);
+      ctx.restore();
     }
 
     ctx.globalAlpha = 1;
@@ -3434,6 +3702,7 @@ class HumanistStage {
 
   const rubricEl = document.getElementById("ch-rubric");
   const headlineEl = document.getElementById("ch-headline");
+  const hintEl = document.getElementById("ch-hint");
   const canvas = document.getElementById("stage-canvas");
 
   const captionEl = document.getElementById("live-caption");
@@ -3534,6 +3803,7 @@ class HumanistStage {
     chMarkEl.textContent = `${ch.idx} / 10`;
     rubricEl.textContent = `第 ${ch.num} 章`;
     headlineEl.textContent = ch.tag;
+    if (hintEl) hintEl.textContent = ch.hint || "";
     scrubTotEl.textContent = fmtMMSS(ch.dur);
 
     btnPrev.disabled = curIdx === 0;
@@ -3745,6 +4015,12 @@ class HumanistStage {
   let sx = 0, sy = 0, lastX = 0, lastY = 0, st = 0;
   let dragMode = "none"; // "none" | "vertical" | "horizontal"
 
+  // 画布坐标 → 场景逻辑坐标（大屏上场景是放大后的，得除回去）
+  function toScene(clientX, clientY, rect) {
+    const k = stage.S || 1;
+    return [(clientX - rect.left) / k, (clientY - rect.top) / k];
+  }
+
   canvas.addEventListener("pointerdown", (e) => {
     pDown = true;
     dragMode = "none";
@@ -3752,7 +4028,8 @@ class HumanistStage {
     sy = lastY = e.clientY;
     st = performance.now();
     const r = canvas.getBoundingClientRect();
-    if (stage.onPointerDown) stage.onPointerDown(e.clientX - r.left, e.clientY - r.top);
+    const [px, py] = toScene(e.clientX, e.clientY, r);
+    if (stage.onPointerDown) stage.onPointerDown(px, py);
   });
 
   window.addEventListener("pointermove", (e) => {
@@ -3768,8 +4045,9 @@ class HumanistStage {
       dragMode = Math.abs(dy) >= Math.abs(dx) * 0.85 ? "vertical" : "horizontal";
     }
     const r = canvas.getBoundingClientRect();
+    const [px, py] = toScene(e.clientX, e.clientY, r);
     if (stage.onPointerMove) {
-      stage.onPointerMove(e.clientX - r.left, e.clientY - r.top, stepDx, stepDy, dragMode);
+      stage.onPointerMove(px, py, stepDx / (stage.S || 1), stepDy / (stage.S || 1), dragMode);
     }
   });
 
@@ -3781,11 +4059,12 @@ class HumanistStage {
     const dist = Math.hypot(dx, dy);
     const dtMs = performance.now() - st;
     const r = canvas.getBoundingClientRect();
+    const [px, py] = toScene(e.clientX, e.clientY, r);
 
-    if (stage.onPointerUp) stage.onPointerUp(e.clientX - r.left, e.clientY - r.top);
+    if (stage.onPointerUp) stage.onPointerUp(px, py);
 
     if (dist < 14 && dtMs < 460) {
-      stage.onTap(e.clientX - r.left, e.clientY - r.top);
+      stage.onTap(px, py);
       return;
     }
 
